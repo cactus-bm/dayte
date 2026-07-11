@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="dayte is a day-friendly datetime library for Python and TypeScript, based on EDTF and ISO 8601-2.">
+  <title>dayte</title>
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1f2430;
+      --muted: #5b6272;
+      --accent: #0b7a5c;
+      --notice-bg: #f2f6f4;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #14171d;
+        --fg: #e6e9ef;
+        --muted: #9aa3b2;
+        --accent: #4cc9a4;
+        --notice-bg: #1c2129;
+      }
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, sans-serif;
+      line-height: 1.6;
+    }
+    main {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 4rem 1.5rem 2rem;
+    }
+    h1 {
+      font-size: 3rem;
+      margin: 0 0 0.25rem;
+      letter-spacing: -0.02em;
+    }
+    .tagline {
+      font-size: 1.25rem;
+      color: var(--muted);
+      margin-top: 0;
+    }
+    a {
+      color: var(--accent);
+    }
+    code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.95em;
+    }
+    ul {
+      padding-left: 1.25rem;
+    }
+    .notice {
+      background: var(--notice-bg);
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      margin: 1.5rem 0;
+    }
+    footer {
+      max-width: 40rem;
+      margin: 0 auto;
+      padding: 1rem 1.5rem 3rem;
+      color: var(--muted);
+      font-size: 0.875rem;
+      border-top: 1px solid var(--notice-bg);
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>dayte</h1>
+    <p class="tagline">A day-friendly datetime library.</p>
+
+    <p>
+      Most business logic thinks in calendar days &mdash; invoices, deadlines,
+      bookings, birthdays &mdash; not in instants. Existing datetime libraries
+      centre on timestamps and timezones, which makes day-level work awkward.
+    </p>
+    <p>
+      <code>dayte</code> treats the calendar day as the primary unit. Its
+      design is heavily based on EDTF (Extended Date/Time Format) and
+      ISO&nbsp;8601-2, giving first-class form to reduced-precision dates
+      (a year, a month), uncertain and approximate dates, seasons, sets, and
+      intervals.
+    </p>
+
+    <h2>Packages</h2>
+    <ul>
+      <li>Python &mdash; <code>dayte</code> on PyPI</li>
+      <li>TypeScript &mdash; <code>dayte</code> on npm</li>
+    </ul>
+
+    <p class="notice">
+      <strong>Pre-release:</strong> nothing is published yet. Both packages
+      are under active development.
+    </p>
+
+    <p>
+      Source, issues, and discussion:
+      <a href="https://github.com/cactus-bm/dayte">github.com/cactus-bm/dayte</a>
+    </p>
+  </main>
+  <footer>
+    <p>MIT licensed. &copy; 2026 Cactus Ltd.</p>
+  </footer>
+</body>
+</html>
