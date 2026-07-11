@@ -88,13 +88,10 @@ contributors need:
 - Publishing must be automated: pushing the default branch must result in the
   site being (re)deployed without manual steps beyond one-time repository
   settings.
-- Any one-time GitHub repository settings that cannot be captured in the
-  repository itself (e.g. enabling Pages, enforcing HTTPS) must be documented
-  so the project owner can apply them.
-- The DNS records the project owner must create at Hover for `dayte.dev`
-  (apex A records pointing at GitHub Pages, and the `www` CNAME) must be
-  documented in the repository so they are not lost, and surfaced to the
-  project owner when this work is delivered.
+- The DNS records for `dayte.dev` are already configured at Hover, and the
+  one-time GitHub repository settings (enabling Pages, custom domain,
+  enforcing HTTPS) are applied directly as part of delivering this issue —
+  neither needs to be documented in the repository.
 
 ## Out of scope
 

@@ -41,8 +41,7 @@ dayte/
 │       └── deploy-docs.yml      # new — GitHub Pages deployment
 ├── docs/
 │   ├── index.html               # new — landing page (static, no build step)
-│   ├── CNAME                    # new — contains `dayte.dev`
-│   └── DEPLOYMENT.md            # new — one-time settings + Hover DNS records
+│   └── CNAME                    # new — contains `dayte.dev`
 ├── python/
 │   ├── pyproject.toml           # new — placeholder packaging for PyPI
 │   ├── src/
@@ -154,20 +153,12 @@ repository. Must also render acceptably with CSS disabled (semantic HTML).
 Custom domain plumbing:
 
 - `docs/CNAME` containing exactly `dayte.dev` (harmless under Actions
-  deployment and makes the intended domain visible in-repo, as the spec
-  requires the custom-domain configuration to be captured in the repo).
-- `docs/DEPLOYMENT.md` documents everything that cannot live in the repo:
-  - One-time GitHub settings: Settings → Pages → Source = "GitHub Actions";
-    set custom domain `dayte.dev`; tick "Enforce HTTPS" once the certificate
-    is issued.
-  - Hover DNS records (must be listed exactly):
-    - Four apex `A` records on host `@`: `185.199.108.153`,
-      `185.199.109.153`, `185.199.110.153`, `185.199.111.153`.
-    - Optional four apex `AAAA` records: `2606:50c0:8000::153`,
-      `2606:50c0:8001::153`, `2606:50c0:8002::153`, `2606:50c0:8003::153`.
-    - `CNAME` record on host `www` → `cactus-bm.github.io`.
-  - A note that DNS propagation plus GitHub certificate issuance can take up
-    to ~24 h before "Enforce HTTPS" becomes tickable.
+  deployment and makes the intended domain visible in-repo).
+- No deployment documentation file is needed: DNS for `dayte.dev` is already
+  configured at Hover, and the one-time GitHub Pages settings (Source =
+  "GitHub Actions", custom domain `dayte.dev`, "Enforce HTTPS" once the
+  certificate is issued) are applied directly as part of delivering this
+  issue — via the GitHub UI or `gh api` — rather than recorded in-repo.
 
 ### Hygiene files
 
@@ -191,6 +182,6 @@ Custom domain plumbing:
   - `npm install && npm run build && npm test` from `typescript/`.
   - The docs workflow YAML parses and the site deploys on push to `main`
     once Pages is enabled.
-- Delivery must surface to the project owner: the one-time Pages settings
-  and the Hover DNS records listed above (they are also captured in
-  `docs/DEPLOYMENT.md`).
+- Delivery includes applying the one-time Pages settings (Source = "GitHub
+  Actions", custom domain `dayte.dev`, enforce HTTPS when available) —
+  Hover DNS is already configured, so no DNS work or documentation remains.
