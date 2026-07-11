@@ -1,0 +1,22 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "dayte"
+version = "0.0.1.dev0"
+description = "A day-friendly datetime library based on EDTF and ISO 8601-2 (pre-alpha, unreleased)"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+classifiers = [
+    "Development Status :: 2 - Pre-Alpha",
+    "Programming Language :: Python :: 3",
+]
+
+[project.urls]
+Homepage = "https://dayte.dev"
+Repository = "https://github.com/cactus-bm/dayte"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/dayte"]
