@@ -1,0 +1,24 @@
+{
+  "name": "dayte",
+  "version": "0.0.1-dev.0",
+  "description": "A day-friendly datetime library based on EDTF and ISO 8601-2 (pre-alpha, unreleased)",
+  "license": "MIT",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": ["dist"],
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/cactus-bm/dayte.git",
+    "directory": "typescript"
+  },
+  "homepage": "https://dayte.dev",
+  "devDependencies": {
+    "typescript": "^5.5.0",
+    "vitest": "^2.0.0"
+  }
+}
