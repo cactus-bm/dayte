@@ -120,11 +120,20 @@ Sections, in order:
    seasons, sets of dates, and (open-ended) intervals.
 4. **Two languages, one API** — the Python and TypeScript plan and eventual
    PyPI/npm publication under the name `dayte`.
-5. **Repository layout** — short annotated tree matching the layout above.
-6. **Documentation** — link to `https://dayte.dev`.
-7. **Status** — explicit pre-release / pre-alpha warning: nothing is
+5. **Repository layout** — short annotated tree matching the layout above,
+   including `zits/`.
+6. **Development process** — the `zits/` issue pipeline used for all
+   software development at Cactus: staged, committed artifacts
+   (specification → design note → task list → implementation), a brief
+   overview of the philosophy (self-contained stage artifacts, decisions in
+   committed documents, test-driven parallel tasks, and review before close
+   by a human or a conducting agent), and a plain statement that pull
+   requests without a matching `zits/` folder in the house style are likely
+   to be rejected.
+7. **Documentation** — link to `https://dayte.dev`.
+8. **Status** — explicit pre-release / pre-alpha warning: nothing is
    published yet and APIs do not exist yet.
-8. **License** — MIT, link to `LICENSE`.
+9. **License** — MIT, link to `LICENSE`.
 
 ### Docs site (GitHub Pages at dayte.dev)
 

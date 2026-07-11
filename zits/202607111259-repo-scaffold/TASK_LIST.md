@@ -123,18 +123,36 @@ markdown prose (no HTML), with these sections in this order:
    under the name `dayte`. Neither is published yet.
 5. `## Repository layout` — a short annotated tree showing `python/`
    (Python implementation → PyPI), `typescript/` (TypeScript implementation
-   → npm), and `docs/` (source of the documentation site). Use a fenced
+   → npm), `docs/` (source of the documentation site), and `zits/` (issue
+   pipeline artifacts — see the development process section). Use a fenced
    code block with the `text` language tag.
-6. `## Documentation` — link to `https://dayte.dev`.
-7. `## Status` — explicit pre-alpha warning: no functionality exists yet,
+6. `## Development process` — describe the `zits/` folder honestly and
+   briefly: it is the process used for the development of all software at
+   Cactus. Every change is developed as an issue in
+   `zits/{timestamp}-{slug}`, which moves through staged, committed
+   artifacts: `SPECIFICATION.md` (the problem and requirements),
+   `DESIGN_NOTE.md` (the proposed solution and its decisions),
+   `TASK_LIST.md` (self-contained, parallelisable implementation tasks),
+   and a `STATUS` file tracking implementation, testing, code review, and
+   closure. Give a brief overview of the philosophy:
+   - Each stage is produced from only the previous stage's artifact, so
+     every document must stand alone — decisions live in committed
+     documents, not in chat history, and the repository carries its own
+     reasoning.
+   - Implementation is test-driven, split into tasks that can be executed
+     in parallel.
+   - Every issue is reviewed before it closes — by a human or a conducting
+     agent.
+   State plainly that pull requests that do not contain a matching `zits/`
+   folder in the house style are likely to be rejected.
+7. `## Documentation` — link to `https://dayte.dev`.
+8. `## Status` — explicit pre-alpha warning: no functionality exists yet,
    nothing is published, and the API has not been designed.
-8. `## License` — MIT, linking to the `LICENSE` file.
-
-Do not mention the `zits/` folder or the issue pipeline.
+9. `## License` — MIT, linking to the `LICENSE` file.
 
 #### Verification
 
-- All eight sections present in order; the docs link points to
+- All nine sections present in order; the docs link points to
   `https://dayte.dev`; the EDTF / ISO 8601-2 basis is stated.
 - No functionality claims — the README must not imply anything is usable
   or installable yet.

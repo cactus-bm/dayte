@@ -74,6 +74,11 @@ contributors need:
   - State that Python and TypeScript versions with matching APIs are planned,
     and that they will be published to PyPI and npm respectively.
   - Describe the repository layout.
+  - Describe the `zits/` development process used for all software at
+    Cactus: a brief overview of its philosophy, and a plain statement that
+    pull requests not containing a matching `zits/` folder in the house
+    style are likely to be rejected. When describing review, acknowledge
+    that review before close is performed by a human or a conducting agent.
   - Link to the documentation site at `https://dayte.dev`.
   - Note the MIT license.
   - Make clear the project is at a pre-release stage.
