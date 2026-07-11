@@ -10,6 +10,13 @@ Existing datetime libraries make day-level work (e.g. "the 3rd of next month",
 they centre everything on instants, timezones, and sub-second precision.
 `dayte` aims to make day-level reasoning the ergonomic default.
 
+The library's design will be heavily based on **EDTF (Extended Date/Time
+Format)** and **ISO 8601-2** (the 2019 extension to ISO 8601 that standardises
+EDTF's features), which provide first-class representations for the kinds of
+day-friendly values `dayte` cares about: dates at reduced precision (a year, a
+month), uncertain or approximate dates, seasons, sets and ranges of dates, and
+open-ended intervals.
+
 The library will ship in two parallel implementations with matching APIs:
 
 - A **Python** package, eventually published to **PyPI** under the name `dayte`.
@@ -60,6 +67,10 @@ contributors need:
 - A top-level `README.md` must:
   - Introduce `dayte` and its day-friendly philosophy in a few short
     paragraphs.
+  - State that the library will be heavily based on EDTF (Extended Date/Time
+    Format) and ISO 8601-2, and briefly explain what those standards bring
+    (reduced-precision, uncertain/approximate dates, seasons, sets, and
+    intervals).
   - State that Python and TypeScript versions with matching APIs are planned,
     and that they will be published to PyPI and npm respectively.
   - Describe the repository layout.
