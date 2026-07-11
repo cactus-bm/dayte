@@ -4,7 +4,7 @@
 
 `dayte` is a brand-new open-source datetime library whose guiding idea is to be
 **day friendly**: it treats the calendar day — rather than the instant or the
-timestamp — as the natural unit that most application code actually works in.
+timestamp — as the natural unit that most business logic actually works in.
 Existing datetime libraries make day-level work (e.g. "the 3rd of next month",
 "how many working days until X", "the same day next year") awkward, because
 they centre everything on instants, timezones, and sub-second precision.

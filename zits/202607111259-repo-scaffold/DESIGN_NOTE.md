@@ -3,7 +3,8 @@
 ## Context (self-contained — the task-list agent sees only this file)
 
 `dayte` is a new open-source datetime library that is **day friendly**: it
-treats the calendar day (not the instant/timestamp) as the primary unit.
+treats the calendar day (not the instant/timestamp) as the primary unit of
+most business logic.
 Its design will be heavily based on **EDTF (Extended Date/Time Format)** and
 **ISO 8601-2** (the 2019 ISO 8601 extension that standardises EDTF), which
 give first-class form to reduced-precision dates (a year, a month),
@@ -110,8 +111,9 @@ Sections, in order:
 
 1. Title + one-line tagline ("a day-friendly datetime library").
 2. **Why dayte** — a few short paragraphs on the day-friendly philosophy:
-   most application code thinks in calendar days, not instants; existing
-   libraries centre on timestamps/timezones and make day-level work awkward.
+   most business logic thinks in calendar days, not instants; the awkwardness
+   of timezones and timestamps in existing libraries is real, and they make
+   day-level work harder than it should be.
 3. **Standards-based** — state that the library is heavily based on EDTF
    (Extended Date/Time Format) and ISO 8601-2, and briefly explain what
    those bring: reduced-precision dates, uncertain/approximate dates,
