@@ -1,0 +1,22 @@
+# macOS
+.DS_Store
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Node
+node_modules/
+coverage/
+*.tsbuildinfo
+# No lockfile is committed at this stage (two devDependencies only —
+# nothing meaningful to lock; revisit when dependencies grow)
+package-lock.json
