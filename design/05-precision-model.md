@@ -1,26 +1,33 @@
 # Precision model
 
-Tracks issue [#6 — Implement the precision model](https://github.com/cactus-bm/dayte/issues/6).
-Status: **drafting** — preservation and truncation decided 2026-07-12.
+Precision is what Dayte preserves that other libraries destroy. A parsed
+value's precision is exactly the precision of its text, preserved through
+every operation. No API returns a value of finer stated precision than
+its input — refinement (month → day) **does not exist** anywhere in the
+library, because it would require inventing components.
 
-## Decisions
+## Statable precisions
 
-### D1 — Precision is an ordered enumeration, preserved exactly
+The precisions a value can be constructed at, split across the two types:
 
-A parsed value's precision is exactly the precision of its text (one of
-the six **textual** rungs: `year`, `month`, `day`, `hour`, `minute`,
-`second`), and it is preserved through every operation. No API returns a
-value of finer stated precision than its input — refinement (month → day)
-**does not exist** anywhere in the library, because it would require
-inventing components.
+- **Dayte**: `year`, `month`, `day`.
+- **Tyme**: `hour`, `minute`, `second`, `instant`.
 
-### D1a — The precision ladder, and precision as wyndow scale
+A Dayte with an attached Tyme has the Tyme's precision overall. `instant`
+is the finest: an exactly pinned wall-time moment, whose wyndow is
+zero-width. Instants exist so that wyndow bounds are themselves values
+([06-range-semantics.md](06-range-semantics.md)); they are still wall
+time, not timestamps.
 
-(Decided 2026-07-12.) Precision is defined as **the finest ladder rung
-whose span is at least the size of the value's wyndow**. The ladder has
-intermediate rungs beyond the six textual ones so the measure stays
-meaningful for wyndows that don't align to a textual precision (widened
-wyndows today; whatever the future brings). Coarse → fine:
+## The precision ladder
+
+Precision is defined for **any** wyndow as **the finest ladder rung whose
+span is at least the wyndow's size**, where a rung fits by its **maximum
+possible span** (a `month` fits anything ≤ 31 days; a `year` anything
+≤ 366 days) — deterministic and calendar-free. The ladder has
+intermediate rungs beyond the statable ones so the measure stays
+meaningful for wyndows that don't align to a statable precision
+(explicitly bounded wyndows, when they arrive). Coarse → fine:
 
 | Rung | Span |
 |---|---|
@@ -57,53 +64,37 @@ wyndows today; whatever the future brings). Coarse → fine:
 | `tenth_millisecond` | 100 µs |
 | `ten_microsecond` | 10 µs |
 | `microsecond` | 1 µs |
+| `instant` * | zero width |
 
-`*` the six textual rungs — the only ones the grammar can state and the
-only ones a constructed-from-parts value can have. For textual values the
-two definitions coincide (a month value's wyndow is one month); a
-30-minute wyndow would report `half_hour`.
-
-A happy alignment for the future: EDTF seasons are exactly
+`*` the statable rungs. For statable values the two definitions coincide
+(a month value's wyndow is one month); a 30-minute wyndow would report
+`half_hour`. A happy alignment for the future: EDTF seasons are exactly
 `quarter_year`.
 
-### D2 — Deliberate coarsening ships: `truncateTo(precision)`
+## Deliberate coarsening: `truncateTo(precision)`
 
-(Decided 2026-07-12.) Values expose `truncateTo(precision)` for
-fine → coarse conversion only (`day → month`, `minute → hour`, …):
+Values expose `truncateTo(precision)` targeting the statable rungs, for
+fine → coarse conversion only:
 
 - `parse("2025-12-14").truncateTo("month")` equals `parse("2025-12")`
   under structural equality.
 - Truncating to the value's own precision returns an equal value;
   requesting a **finer** precision is an error.
+- Truncating a Dayte-with-Tyme to `day` or coarser drops the Tyme
+  entirely.
 - The result is a **parts-constructed** value: its text is the canonical
   string of the truncated components (the original string is not carried
-  through), per [09-serialization.md](09-serialization.md).
-- Zone context (`tz`) carries over to the result.
-- **Zone designators exist only at time precision** (decided 2026-07-12):
-  truncating a zoned value to day or coarser drops the designator — the
-  result is **floating**, because a timezone no longer makes sense once
-  precision is coarser than an hour. Truncation *within* time precisions
-  (second → minute, minute → hour) keeps the designator.
+  through), and tz context carries over.
 
-Rationale: truncation discards knowledge, the exact opposite of inventing
-it, so it is philosophically safe; and "group by month/year" is one of the
-most common business needs the library must serve directly.
+Rationale: truncation discards knowledge — the exact opposite of
+inventing it — and "group by month/year" is one of the most common
+business needs the library must serve directly.
 
-## Precision propagation (to be completed as sibling docs settle)
+## Precision propagation
 
 | Capability | Behaviour |
 |---|---|
-| Wyndow | Wyndow width derives from precision ([06-range-semantics.md](06-range-semantics.md)) |
-| Comparison | Operates on wyndows; precision never coerced ([07-comparison-semantics.md](07-comparison-semantics.md)) |
+| Wyndow | Width derives from precision ([06-range-semantics.md](06-range-semantics.md)) |
+| Comparison | Operates on wyndows, date part first; precision never coerced ([07-comparison-semantics.md](07-comparison-semantics.md)) |
 | Serialization | Emits exactly the stated components, never finer ([09-serialization.md](09-serialization.md)) |
-| Truncation | Fine → coarse only (D2) |
-
-## Open questions
-
-- Ladder-fit for calendar-variable rungs: a `month` spans 28–31 days and a
-  `year` 365–366 — define whether a wyndow "fits" a rung by the rung's
-  maximum span, minimum span, or a calendar-aware test (proposal:
-  maximum).
-- Does `truncateTo` accept only the six textual rungs (its result must be
-  a stateable component value), or any rung (producing explicit-wyndow
-  values)? Proposal: textual rungs only in milestone one.
+| Truncation | Fine → coarse only, statable rungs only |

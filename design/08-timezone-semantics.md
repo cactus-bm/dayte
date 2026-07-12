@@ -1,128 +1,62 @@
 # Timezone semantics
 
-Tracks issue [#9 — Define timezone semantics](https://github.com/cactus-bm/dayte/issues/9).
-Status: **drafting** — date/time principle, tzdb zone context, ambiguity
-widening, and the mixed-comparison policy decided 2026-07-11.
+Dayte's timezone stance in one sentence: **everything recorded is wall
+time, and the only zone-ish datum is *where the wall clock was* —
+recorded, never interpreted.**
 
-## Decisions
+## No timestamps, no offsets
 
-### D1 — The floating/zoned distinction only bites at time precision
+Zone designators (`Z`, `+04:00`) are unrepresentable: not in the grammar,
+not in the representation. A value bearing an offset is a timestamp, and
+Dayte is not a timestamp library — it is the wrong tool for timestamps
+and deliberately makes using it for them hard. This is the industry's
+wall-time/timeline split (java.time's `Local*` versus `Instant`,
+Temporal's `Plain*` versus `ZonedDateTime`) taken to its honest
+conclusion: Dayte implements only the wall-time side
+([01-temporal-model.md](01-temporal-model.md)).
 
-Principle (project owner, 2026-07-11): the floating-versus-zoned comparison
-problem **is a problem for times, not dates**.
+This dissolves the classic pitfalls by construction rather than by
+discipline:
 
-- **Date-precision values** (year, month, day) are calendar statements.
-  They order against other values — including zoned, time-bearing ones — by
-  their calendar wyndows, without needing a zone resolved: a date with no
-  time sorts **before** a more precise time within/after it when ascending
-  (by wyndow start) and **after** it when descending (by wyndow end). No
-  error, no guessing — this falls out of comparing by the half-open bounds
-  defined in [06-range-semantics.md](06-range-semantics.md).
-- **Time-precision values** (hour, minute, second) are where a zone
-  genuinely changes which instants are meant; their mixed comparisons are
-  governed by D2–D4 below.
+- parsing never consults the host machine's timezone or locale;
+- no result depends on where the code runs;
+- no value is ever silently coerced to UTC or to a local zone — there is
+  nothing to coerce to.
 
-Rationale: dates in business logic (invoice dates, deadlines, birthdays)
-are meaningful without any zone; forcing zone resolution onto them would
-re-import the timestamp-centric mistake Dayte exists to avoid.
+## Location context: `tz`
 
-### D2 — Zone context comes from the tzdb, and only the tzdb
-
-An earlier sketch allowed a free-form location (lat/long, country, state,
-city). That is **removed** (decision 2026-07-11): the optional context a
-caller may attach to a value is drawn from the **IANA Time Zone Database**:
+A value may carry an optional **location context** — knowledge of where
+the wall clock was — drawn from the IANA Time Zone Database:
 
 - canonically, an **IANA zone identifier** (`Europe/London`,
   `Atlantic/Bermuda`) — the tzdb's design principle (one zone per region
-  whose clocks have agreed since 1970) is exactly the distinction Dayte
-  needs (London ≠ Lisbon even while their current offsets coincide);
-- a **country**, only in the sense the tzdb itself defines one: an ISO
-  3166 code mapping to its candidate zone set via `zone1970.tab`.
+  whose clocks have agreed since 1970) is exactly the distinction needed:
+  London ≠ Lisbon even while their current offsets coincide;
+- or a **country**, in the only sense the tzdb defines one: an ISO 3166
+  code standing for its candidate zone set (`zone1970.tab`).
 
-No cities, no coordinates, no geographic datasets, no resolver plugins.
-Zone context is never parsed from the temporal text; it is caller-supplied
-— as the optional `tz` argument available on both constructor forms
-(string, or parts leading to a string), or attached later (returning a new
-value with the same text plus the context).
+Context is caller-supplied — the optional `tz` argument on both
+constructor forms, or attached later (a new value with the same text plus
+the context). It is never parsed from the temporal text, participates in
+structural equality (a located statement is a different record from an
+unlocated one), and rides in the JSON object form
+([09-serialization.md](09-serialization.md)).
 
-### D3 — Ambiguous context widens the wyndow
+Dayte bundles only the tiny tzdb **identity tables** — the zone id list
+(a few hundred entries) and the country→zones mapping, a few kilobytes —
+to validate context at construction (an unknown id is an error, never a
+guess). It bundles **no tzdb rules**: no offset histories, no DST
+transitions.
 
-When zone context names multiple candidate zones (a multi-zone country such
-as `US`), the value's wyndow **widens** to span the earliest and
-latest possibilities across all candidate zones. Definite predicates
-(`isBefore`, `contains`, …) fire only when true in **every** candidate
-zone. Dayte represents exactly what is known — never a conventional
-"primary" zone.
+## Interpretation happens elsewhere
 
-### D4 — Mixed floating/zoned time comparisons resolve via context, else wall clock
-
-When a floating time value is compared with a zoned time value:
-
-- **Floating value has zone context**: the floating time is interpreted in
-  that context's zone(s) — widened per D3 when ambiguous — and the
-  comparison is between instant wyndows.
-- **Floating value has no context**: the comparison is performed **without
-  timezones** — the zoned value participates with its wall-clock (local)
-  components; the working assumption is that the floating value was
-  recorded in local time. No error is raised and no zone is invented.
-
-Consequences:
-
-- Comparison never throws on mixed operands; the semantics are total.
-- Wall-clock comparison of a zoned value deliberately ignores its zone —
-  documentation must state this loudly, since two zoned values themselves
-  always compare as instants.
-
-### D5 — DST gaps and overlaps widen, like every other ambiguity
-
-(Decided 2026-07-12.) When resolving a floating time in a zone hits a DST
-edge:
-
-- **fall-back overlap** (the wall-clock time happened twice): the value's
-  wyndow spans both occurrences;
-- **spring-forward gap** (the wall-clock time never happened): the wyndow
-  collapses to the transition instant where the clocks jumped.
-
-No "earlier/later" reading is ever chosen silently; definite predicates
-obey D3's rule (true only when true in every reading).
-
-### D6 — Zone designators exist only at time precision
-
-(Decided 2026-07-12.) A zone designator only makes sense when precision is
-hour or finer. The grammar already enforces this for parsed values
-(designators attach only to `T`-bearing forms), and truncation preserves
-it: crossing into date precision drops the designator
-([05-precision-model.md](05-precision-model.md)). Date-precision values
-are therefore **always floating** — though they may carry zone *context*
-(`tz`), which is a different thing: stated knowledge about where, not a
-claim that the calendar day has an offset.
-
-### D7 — Zone context may accompany a zone designator: context adds *where*
-
-(Decided 2026-07-12.) Zone context can be attached to an already-zoned
-value. A designator pins the instants but does not identify a place —
-`+01:00` is not `Europe/Paris` — so context legitimately records known
-place alongside a stated offset. On a zoned value, context **never alters
-the wyndow**; it is carried knowledge alongside the value's text. No
-designator-versus-zone conflict check is performed in milestone one; see
-open questions.
-
-## Anti-pitfall guarantees (standing, from the temporal model)
-
-- Parsing never consults the host machine's timezone or locale.
-- No result depends on where the code runs.
-- A floating value is never silently assigned a zone — zone context is
-  explicit caller-supplied knowledge, not an environmental guess.
-
-## Open questions
-
-- tzdb data access per language: Python `zoneinfo` (stdlib) and the JS
-  environment's ICU/Temporal facilities — confirm neither implementation
-  bundles its own tzdb copy, and define behaviour for unknown zone ids
-  (tzdb version skew).
-- A later validation/lint: flag a designator offset impossible for the
-  attached zone context at that wall-clock time (requires tzdb lookup at
-  construction — deliberately not in milestone one).
-- Bound types: floating values yield floating bounds; zoned or
-  context-bearing values yield instant bounds — confirm exact types per
-  language.
+What a located wall time means on the physical timeline — resolving
+`Europe/London` rules, widening a multi-zone country like `US` to an
+honest instant envelope, handling DST gaps and overlaps — is
+**interpretation**, and belongs to the separate interpretation library
+([10-interpretation-boundary.md](10-interpretation-boundary.md),
+[issue #15](https://github.com/cactus-bm/dayte/issues/15)). Core
+comparisons therefore ignore context entirely and compare wall-clock
+wyndows, date part before time part
+([07-comparison-semantics.md](07-comparison-semantics.md)); the working
+assumption of a wall-time record is that it was recorded in local time.

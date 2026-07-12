@@ -1,42 +1,50 @@
 # Parser
 
-Tracks issue [#5 — Implement the parser](https://github.com/cactus-bm/dayte/issues/5).
-Status: **drafting** — API shape decided 2026-07-12.
+Parsing turns strings of the strict grammar
+([03-grammar.md](03-grammar.md)) into immutable values — `Dayte.parse`
+for date-led forms (including the `T` forms, which attach a Tyme) and
+`Tyme.parse` for standalone time forms. There is no leniency, no locale,
+no environmental influence, and no fallback to native `Date`/`datetime`
+parsing.
 
-## Decisions
+## Two entry points per type
 
-### D1 — Two entry points: throwing `parse` and null-returning `tryParse`
-
-(Decided 2026-07-12.)
-
-- `parse(text)` returns a Dayte or raises/throws the single documented
-  error type (working name `DayteParseError`).
-- `tryParse(text)` returns a Dayte or `None`/`null` — the idiomatic
+- `parse(text)` returns the value or raises/throws the single documented
+  error type.
+- `tryParse(text)` returns the value or `None`/`null` — the idiomatic
   validation path in both ecosystems; it never throws on bad input.
 
-Both accept exactly the strict grammar of
-[03-grammar.md](03-grammar.md) — no leniency, no locale, no environmental
-influence, no fallback to native `Date`/`datetime` parsing.
+## Errors are structured
 
-## Standing requirements (from the grammar and temporal model)
+One error type (working name `DayteParseError`, shared shape in both
+languages) carrying:
+
+- the offending input;
+- the position where parsing diverged;
+- what was expected at that position;
+- a human-readable message assembled from those fields.
+
+No partial values, no best-effort results. The conformance corpus asserts
+on position and expectation, not just on failure.
+
+## Requirements
 
 - Output values carry their `text` (the exact input, byte-for-byte),
-  stated precision, stated components only, and the zone designator when
-  present. Zone context is never read from the text — it arrives only via
-  the constructor's optional `tz` argument
-  ([02-value-representation.md](02-value-representation.md), D5).
-- Impossible dates reject (`2025-13`, `2025-02-30`, `2023-02-29`), valid
+  stated precision, stated components only, and the qualifier when
+  present. Location context is never read from the text — it arrives only
+  via the constructor's optional `tz` argument
+  ([02-value-representation.md](02-value-representation.md)).
+- Impossible dates reject (`2025-13`, `2025-02-30`, `2023-02-29`); valid
   leap days parse (`2024-02-29`).
-- Errors carry what was expected and where the input diverged; no partial
-  values, no best-effort results.
+- Anything with a zone designator or offset rejects: it is a timestamp,
+  and this is not a timestamp library.
 - Both implementations consume the shared corpus
-  (`spec/grammar-corpus.json`) directly in their test suites.
+  (`spec/grammar-corpus.json`) directly in their test suites, so a corpus
+  addition automatically tests both languages.
 
-## Open questions
+## Non-requirements
 
-- Error detail shape: position + expected-token fields on the error object
-  (structured), or message-only?
-- Recursive-descent versus per-production regex internally (error quality
-  favours the former; decide at implementation).
-- Bulk-parsing performance targets — out of scope for milestone one,
-  revisit with real workloads.
+- Parser internals (recursive-descent versus per-production matching) are
+  implementation freedom — the structured-error requirements above still
+  bind.
+- No bulk-parsing performance targets are set in milestone one.

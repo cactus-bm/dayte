@@ -1,56 +1,31 @@
 # Serialization
 
-Tracks issue [#10 — Implement serialization](https://github.com/cactus-bm/dayte/issues/10).
-Status: **drafting** — JSON strategy decided 2026-07-11.
+Serialization closes Dayte's central loop: what was recorded is what
+comes back, byte for byte.
 
-## Decisions
+## The value's text drives the JSON form
 
-### D1 — The value's text drives the JSON form
+Every value carries its **text** from construction: the exact string it
+was parsed from, or the canonical string of the parts it was built from
+([02-value-representation.md](02-value-representation.md)). JSON
+serialization switches on whether the value carries anything beyond that
+text:
 
-(Revised 2026-07-12 by the two-constructor decision.) Every Dayte carries
-its **text** from construction: the exact string it was parsed from, or
-the canonical string of the parts it was built from.
-
-JSON serialization switches on whether the value carries anything beyond
-its text:
-
-- **text only** (no `tz`) → the value serializes to its text as a **plain
-  JSON string**, byte-for-byte. Round-trip fidelity is automatic.
-- **anything more** (today: `tz` present) → the value serializes to the
-  **expanded JSON object** form of D4, which embeds the same text.
+- **text only** → the value serializes to its text as a **plain JSON
+  string**, byte-for-byte. Round-trip fidelity is automatic.
+- **anything more** (a `tz` context; `instant` precision) → the value
+  serializes to the **expanded JSON object** form, which embeds the same
+  text.
 
 Deserialization accepts both forms: a JSON string goes through the
-standard grammar parser; an object is validated against the expanded-form
-schema.
+standard grammar parser; an object is validated against the expanded
+form.
 
-### D2 — Values are frozen and immutable (reaffirmed as a serialization prerequisite)
+## The expanded object form
 
-The text-driven rule only works if a value can never drift from its
-text — so Daytes are **frozen at construction**: no mutation API,
-`Object.freeze`/frozen-dataclass enforcement, and all "modifications"
-produce new values. (This was already a temporal-model invariant; the JSON
-design makes it load-bearing.)
-
-Consequences:
-
-- `parse(s)` → JSON → parse round-trips exactly.
-- Parts-constructed values serialize their canonical text, exactly as if
-  they had been parsed from it.
-- Any derived-value caching (lazy memoisation per
-  [02-value-representation.md](02-value-representation.md)) must be
-  invisible to serialization.
-
-### D3 — The string form is lossless by construction
-
-(Revised 2026-07-12.) The plain-string form is used **only** when the
-text fully describes the value; the moment a value carries more (`tz`),
-the object form is used and the text rides inside it. Nothing is ever
-dropped by serialization.
-
-### D4 — The expanded object is canonical-string-core, and the string is mandatory
-
-(Decided 2026-07-12.) The expanded JSON object form is built around the
-value's text:
+Canonical-string-core: the object is built around the value's text, which
+is **always present** — a string form only makes sense when provided, and
+it always is. The remaining fields carry only what text cannot express.
 
 ```json
 {
@@ -59,18 +34,31 @@ value's text:
 }
 ```
 
-- `"dayte"` holds the value's `text` (verbatim for string-constructed
-  values, canonical for parts-constructed ones) and is **always present** — a canonical string only makes
-  sense if provided, and for now it always must be. The remaining fields
-  carry only what text cannot express (today: `tz`).
-- Reading an object re-parses the string and attaches the extra fields;
-  reading a bare JSON string is the plain-string form of D1.
+- The key is `"dayte"` for a Dayte, `"tyme"` for a standalone Tyme
+  (`{"tyme": "14:30", "tz": "Atlantic/Bermuda"}`).
+- `"tz"` — present when the value is located.
+- `"precision": "instant"` — present exactly for instants, whose text
+  alone would re-parse at second precision; the field records what the
+  text cannot ([06-range-semantics.md](06-range-semantics.md)).
+- **Versioning is by addition**: future needs add optional fields;
+  readers ignore unknown fields; there is no version number.
 
-## Open questions
+## Frozen values make this safe
 
-- Whether the object form needs an explicit schema version field, or the
-  mandatory-string shape is stable enough to version by addition only.
-- Canonical text form (`toCanonicalString()`) for constructed values:
-  exact character-by-character spec per precision.
-- Python `json.dumps` integration (encoder/`default=` guidance) and
-  TypeScript `toJSON()` behaviour must implement the same switch.
+The text-driven rule only works because a value can never drift from its
+text: values are frozen at construction, all "modifications" produce new
+values with their own correct text, and derived-value caching is
+invisible to serialization. Parts-constructed values serialize their
+canonical text exactly as if they had been parsed from it.
+
+## Requirements carried by the serialization issue
+
+- The character-exact canonical-form table (per statable precision, for
+  parts-constructed values' text) is a deliverable of the serialization
+  milestone issue, produced from this design.
+- Python (`json.dumps` encoder guidance) and TypeScript (`toJSON()`) must
+  implement the same switch, verified vector-by-vector by the shared
+  corpus: `parse(s)` → JSON → parse reproduces an equal value for every
+  valid vector, in both directions and both languages.
+- Serialization never emits components finer than the value's precision —
+  the serializer cannot become a precision-inventing back door.

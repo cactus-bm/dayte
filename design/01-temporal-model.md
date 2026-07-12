@@ -1,16 +1,11 @@
 # The Dayte temporal model
 
-Tracks issue [#2 — Define the Dayte temporal model](https://github.com/cactus-bm/dayte/issues/2).
-Status: **drafting** — core framing decided 2026-07-12.
-
-## Decisions
-
-### D1 — The definition
+## The definition
 
 > **A Dayte is a contextual record of *when* that acknowledges
 > uncertainty, preserves accuracy and does not invent precision.**
 
-(Project owner, 2026-07-12 — the canonical framing sentence.)
+— James Robinson
 
 Unpacking each word deliberately:
 
@@ -18,9 +13,10 @@ Unpacking each word deliberately:
   a physical timeline; what was said is the identity of the value
   (structural equality, text round-tripping).
 - **contextual** — a record may carry explicit context beyond its text:
-  today, tzdb zone context
-  ([08-timezone-semantics.md](08-timezone-semantics.md)); later, EDTF
-  qualifications. Context is always supplied knowledge, never guessed.
+  a tzdb zone context locating the wall clock
+  ([08-timezone-semantics.md](08-timezone-semantics.md)). Context is
+  always supplied knowledge, never guessed — and it is recorded, not
+  interpreted ([10-interpretation-boundary.md](10-interpretation-boundary.md)).
 - **of when** — a Dayte records something that happened at a particular
   **conceptual moment**. The event is not smeared across a period; it is
   merely that *when it happened is not fully known*. The record's
@@ -30,19 +26,16 @@ Unpacking each word deliberately:
   (comparison, overlap, containment) derives from the wyndow. In an ideal
   world the wyndow would be a continuous probability distribution over
   moments; the interval is that ideal's practical form — its support —
-  with no distribution imposed on it.
+  with no distribution imposed on it, and none promised.
 - **acknowledges uncertainty** — not knowing is a first-class state, never
   an error to paper over; it is the very nature of a Dayte that the moment
   may be known only coarsely. A month-precision value honestly admits a
-  month-wide wyndow; where knowledge is ambiguous (a multi-zone country
-  as context, a DST overlap), the wyndow **widens** to cover every
-  reading, and definite predicates answer only what is true in all of
-  them. Dayte says less rather than guessing more — and EDTF-style
-  qualifiers (`?` uncertain, `~` approximate) are a first-order part of
-  the model, letting the record itself state that its content is dubious
-  or estimated.
+  month-wide wyndow, and the EDTF qualifiers (`?` uncertain,
+  `~` approximate, `%` both) are a first-order part of the model, letting
+  the record itself state that its content is dubious or estimated. Dayte
+  says less rather than guessing more.
 - **preserves accuracy** — what is known is kept exactly: the text, the
-  stated components, the stated zone, the attached context.
+  stated components, the qualifier, the attached context.
 - **does not invent precision** — what is *not* known is never fabricated:
   no fabricated midnights or first-of-months, no assumed timezone, no
   silent precision upgrades.
@@ -51,10 +44,36 @@ Note the deliberate distinction: **accuracy** is faithfulness to what was
 stated; **precision** is how fine the statement is. Dayte maximises the
 former and refuses to inflate the latter.
 
-### D2 — A Dayte is one moment; a Raynge is a period
+## The day is the fundamental unit
 
-(Decided 2026-07-12.) Two ideas that timestamp-centric APIs blur are kept
-strictly apart:
+Dayte is a **day-first** library. Most business statements — invoice
+dates, deadlines, birthdays, contract effect — live at day precision or
+coarser, and everything a Dayte records is recorded on a **wall-time
+basis**. Consequently:
+
+- The model splits date and time at the top level into **two types**:
+  **Dayte** (the day and coarser: year, month, day) and **Tyme** (wall
+  time-of-day: hour, minute, second, instant). A day-with-time is a Dayte
+  carrying an optional Tyme; a bare Tyme ("every day at 14:30") is a
+  first-class value of its own.
+- **Timezones are not recordable.** There are no zone designators — no
+  `Z`, no offsets — anywhere in the model or grammar. A value bearing an
+  offset is a timestamp, and **Dayte is not a timestamp library**: it is
+  the wrong tool for timestamps and deliberately makes using it for them
+  hard. The only zone-ish datum is the optional **tz location context**:
+  where the wall clock was, recorded but never interpreted.
+- Comparisons are always **date-sorted before time-sorted**
+  ([07-comparison-semantics.md](07-comparison-semantics.md)).
+- **Daytes are not convertible to DateTimes, timestamps, or timeline
+  instants — by design.** Turning a located wall time into timeline
+  facts, or a day into civic facts (public holidays, business days —
+  inherently political and regional), is *interpretation*, and belongs to
+  a separate future library
+  ([10-interpretation-boundary.md](10-interpretation-boundary.md)).
+
+## One moment or a period: Dayte and Raynge
+
+Two ideas that timestamp-centric APIs blur are kept strictly apart:
 
 - **A Dayte reflects something that happened at a particular conceptual
   moment** — it is merely that *when* it happened is not (fully) known.
@@ -66,15 +85,11 @@ strictly apart:
   of the first Dayte's wyndow to the end of the second's (each end
   recorded with its own precision, context, and uncertainty). Periods,
   durations-in-place, and "from X to Y" semantics belong to Raynge, a
-  composed future type, not to Dayte.
+  composed future type ([issue #13](https://github.com/cactus-bm/dayte/issues/13)),
+  not to Dayte.
 
-Consequently the library does **not** need interval-values inside Dayte
-itself: what earlier drafts called a value's "range" is its wyndow, and
-period-shaped data is a Raynge of two Daytes. (Raynge is future work — not
-one of the eleven milestone issues.)
-
-The distinction is **conceptual, not syntactic** (clarified 2026-07-12).
-EDTF interval text such as `2019/2023` does not by itself denote a Raynge:
+The distinction is **conceptual, not syntactic**. EDTF interval text such
+as `2019/2023` does not by itself denote a Raynge:
 
 - recording one event whose moment is unknown **within fixed bounds**
   ("emigrated sometime between 2019 and 2023") is a **Dayte** — a wyndow
@@ -85,24 +100,25 @@ EDTF interval text such as `2019/2023` does not by itself denote a Raynge:
 The same text can express either; which type is being recorded is the
 caller's declaration, never an inference from syntax. Explicitly bounded
 wyndows are future grammar work; milestone one derives every wyndow from
-precision (plus widening).
+precision.
 
 ## What a Dayte preserves
 
 - Its text: the original representation byte-for-byte when parsed from a
   string, the canonical string when built from parts.
-- The stated precision: `year | month | day | hour | minute | second`.
+- The stated precision — for a Dayte: `year | month | day`; for a Tyme:
+  `hour | minute | second | instant`.
 - The stated components — populated only down to the stated precision.
-- The zone designator, only if one was stated in the text.
-- The uncertainty qualifier (`?`/`~`), when stated.
-- Caller-supplied zone context (tzdb) — optional on any value.
+- The uncertainty qualifier (`?`/`~`/`%`), when stated.
+- Caller-supplied tz location context — optional on any value.
 
-## What a Dayte refuses to invent
+## What a Dayte refuses
 
 - Components finer than the stated precision.
-- A timezone that was not stated or supplied.
-- A single reading of an ambiguous situation (multi-zone country, DST
-  overlap) — ambiguity widens the interval instead.
+- Timestamps: zone designators and offsets are unrepresentable; nothing
+  converts to a DateTime or an instant on the timeline.
+- A timezone that was not supplied: context is explicit knowledge, and
+  even then it is recorded, never silently applied.
 - Any dependence on the host environment: parsing and semantics never
   consult the machine's clock, timezone, or locale.
 
@@ -112,31 +128,32 @@ precision (plus widening).
    new values.
 2. `parse(s)` followed by serialization yields `s` exactly.
 3. Every value denotes a half-open wyndow `[start, end)` with
-   `start < end`; its bounds are pure functions of the value.
-4. All comparison behaviour derives from the wyndows plus stated
-   precision — never from invented data.
+   `start ≤ end`, and `start = end` exactly when the value has `instant`
+   precision; the bounds are pure functions of the value.
+4. All comparison behaviour derives from the wyndows — date part before
+   time part — never from invented data.
 5. Every value carries a textual form from construction: the string it
    was parsed from, or the canonical string of the parts it was built
-   from. Zone context is knowledge alongside that text, never a
-   replacement for it.
-6. Structural equality: same stated components + precision + zone state +
-   uncertainty qualifier + zone context ⇔ equal; hashing agrees.
+   from. Context is knowledge alongside that text, never a replacement
+   for it.
+6. Structural equality: same stated components + precision + qualifier +
+   tz context (+ attached Tyme, for a Dayte) ⇔ equal; hashing agrees.
 7. The Python and TypeScript implementations exhibit identical semantics
    for identical inputs (enforced by the shared conformance corpus).
 
 ## Terminology
 
-- **precision** is the sanctioned term (not granularity, not resolution).
-- **accuracy** refers to faithfulness of preservation, per D1.
-- **wyndow** — the period of time represented by a Dayte: the half-open
+- **Dayte** — the day-first type: year, month, or day precision, with an
+  optional attached Tyme.
+- **Tyme** — the wall time-of-day type: hour, minute, second, or instant
+  precision; first-class on its own.
+- **wyndow** — the period of time represented by a value: the half-open
   interval within which its moment lies. The sanctioned prose term (never
   "range").
-- **Raynge** — the future two-Dayte period type; not part of milestone
-  one.
-- **floating** — no zone designator and no zone context; **zoned** — has a
-  designator; **contextual** — floating text plus tzdb context.
-
-## Open questions
-
-- Whether the probability-distribution ideal ever becomes API (a weighted
-  wyndow), or remains the model's explanatory north star.
+- **instant** — the finest precision: an exactly pinned wall-time moment
+  (zero-width wyndow). Still wall time — not a timestamp.
+- **Raynge** — the future two-Dayte period type.
+- **precision** is the sanctioned term (not granularity, not resolution);
+  **accuracy** refers to faithfulness of preservation, per the definition.
+- **located** — carrying tz context; **unlocated** — not. (There is no
+  "zoned"; nothing carries an offset.)

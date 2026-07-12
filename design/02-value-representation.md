@@ -1,105 +1,92 @@
 # Internal value representation
 
-Tracks issue [#3 — Design the internal value representation](https://github.com/cactus-bm/dayte/issues/3).
-Status: **drafting** — equality, laziness, and the field inventory's spine
-decided 2026-07-11.
+Two immutable value types, mirrored exactly in Python and TypeScript:
+**Dayte** (day-first: year, month, day) and **Tyme** (wall time-of-day:
+hour, minute, second, instant). A day-with-time is a Dayte holding an
+optional Tyme. Nothing in either representation can express a timestamp:
+there is no offset field, no epoch field, and no conversion out to
+DateTime types ([10-interpretation-boundary.md](10-interpretation-boundary.md)).
 
-## Decisions
+## Two constructors: string, or parts that lead to a string
 
-### D1 — Equality is structural: same statement
+The public way to make a value has exactly two forms, each accepting an
+optional `tz` location context:
 
-Two Daytes are equal when their **stated components, precision, and zone
-state** all match. Equality is about what was said, not about the interval
-it happens to denote and not about the raw text that said it.
+- **from a string** — the strict grammar ([03-grammar.md](03-grammar.md))
+  parses it; the string is kept verbatim as `text`;
+- **from parts** — components down to a chosen statable precision (plus
+  optional qualifier); the canonical string is derived immediately and
+  becomes `text`.
+
+Every value therefore has a textual form from birth — operation results
+such as `truncateTo` are parts-constructed values.
+
+## Field inventory
+
+Dayte:
+
+- `text` — always present: the exact original string, or the canonical
+  string derived from parts. Drives JSON form selection
+  ([09-serialization.md](09-serialization.md)).
+- `precision` — `year | month | day`.
+- Stated components down to the precision, nothing deeper.
+- `tyme` — optional attached Tyme (present when the text has a `T` part
+  or the parts included time components).
+- `calendar` — fixed `iso8601` for now; stored for future extensibility.
+- `tz` — optional caller-supplied location context drawn from the tzdb:
+  an IANA zone identifier, or an ISO 3166 country code standing for its
+  tzdb candidate-zone set. Validated against the bundled zone/country
+  tables ([08-timezone-semantics.md](08-timezone-semantics.md)); never
+  parsed from the temporal text; recorded, not interpreted.
+- `qualifier` — optional `?` / `~` / `%`, part of the statement.
+
+Tyme (symmetrical):
+
+- `text` — always present (`"14:30"`).
+- `precision` — `hour | minute | second | instant`.
+- Stated components down to the precision.
+- `tz` — optional location context, as above ("every day at 14:30 in
+  Bermuda" is recordable).
+- `qualifier` — as above.
+
+All values are **frozen at construction**; every "modification"
+(attaching context, truncating precision) returns a new value that keeps
+its own correct text.
+
+## Equality is structural: same statement
+
+Two values are equal when their stated components, precision, qualifier,
+tz context — and, for Daytes, attached Tyme — all match. Equality is
+about what was said, not about the interval it happens to denote and not
+about the raw text that said it.
 
 - `parse("2025-12") == parse("2025-12")` — always.
 - A month value is never equal to any day value, even a hypothetical
   wyndow twin: differing precision means differing statements.
-- If the grammar ever admits formatting variants (e.g. a lowercase `t`),
-  they compare equal when the statement is the same; the original text is
-  preserved for round-tripping but does not participate in equality.
+- A located value is never equal to the same statement unlocated: the
+  context is part of the record.
 
-Rationale:
-
-- Extensional (same-wyndow) equality would let values of different precision
-  collapse together, destroying the human-statement identity the library
-  exists to preserve.
-- Textual equality would make semantically identical values unequal on a
-  formatting quirk, surprising users of maps/sets.
+Rationale: extensional (same-wyndow) equality would let values of
+different precision collapse together, destroying the human-statement
+identity the library exists to preserve; textual equality would make
+semantically identical values unequal on a formatting quirk.
 
 Consequences:
 
-- Equality covers the whole statement **including zone context** (decided
-  2026-07-11): a value with `tz: "Atlantic/Bermuda"` is not equal to the
-  same components without it — they can denote different instants.
-- Hashing must be derived from (components, precision, zone, zone context)
-  — never from the raw `text`.
-- Python `__eq__`/`__hash__` and a TypeScript `equals()` must agree vector
-  by vector in the shared conformance corpus (JS `===` remains reference
-  identity; document this).
+- Hashing derives from (components, precision, qualifier, tz, tyme) —
+  never from the raw `text`.
+- Python `__eq__`/`__hash__` and a TypeScript `equals()` must agree
+  vector by vector in the shared conformance corpus (JS `===` remains
+  reference identity; the documentation says so).
 
-### D2 — Derived values are lazy with memoisation
+## Derived values are lazy with memoisation
 
-Wyndow start/end, canonical strings, and other derived values are computed
-on first access and cached. Construction stays cheap for bulk parsing.
-
-Consequences:
-
-- Values remain **logically immutable**: memoisation must be invisible
-  (no observable state change; thread-safe in Python — compute-then-store
-  of an immutable result is safe under the GIL; private cache slots in
-  TypeScript that `Object.freeze` accommodates, e.g. closure- or
-  WeakMap-based caching).
-- Two equal values always produce identical derived results regardless of
-  cache state.
-
-### D3 — Field inventory
-
-- `text` — **always present** (decided 2026-07-12): the exact original
-  string for string-constructed values, or the canonical string derived
-  from the parts for parts-constructed values. Drives JSON form selection
-  (see [09-serialization.md](09-serialization.md)). (Earlier drafts called
-  this `parsed_from` and made it optional; the two-constructor decision
-  makes it universal.)
-- `precision` — `year | month | day | hour | minute | second`.
-- Stated components down to the precision, nothing deeper.
-- `calendar` — fixed `iso8601` for now; stored for future extensibility.
-- `zone` — absent (floating) or the stated `Z`/offset from the text.
-- `tz` — optional caller-supplied **zone context** drawn from the tzdb: an
-  IANA zone identifier, or an ISO 3166 country code standing for its tzdb
-  candidate-zone set. Never parsed from the temporal text — it arrives
-  only as the optional constructor argument (available on **both**
-  constructor forms) or via attachment (see
-  [08-timezone-semantics.md](08-timezone-semantics.md)). The earlier
-  free-form location sketch (lat/long, state, city) is removed.
-- Uncertainty qualifiers (EDTF-style `?` uncertain / `~` approximate) —
-  **first-order in the model** (decided 2026-07-12): carried in the
-  representation from milestone one, parseable per
-  [03-grammar.md](03-grammar.md) D3 (whole-value, final character), part
-  of the statement and therefore of structural equality.
-
-All values are **frozen at construction**; every "modification" (attaching
-zone context, truncating precision) returns a new value — attaching zone
-context keeps the value's text and adds the context.
-
-### D5 — Two constructors: string, or parts that lead to a string
-
-(Decided 2026-07-12.) The public way to make a Dayte has exactly two
-forms, each with an optional `tz`:
-
-- **from a string** — the strict grammar parses it; the string is kept
-  verbatim as `text`;
-- **from parts** — components down to a chosen textual precision (plus
-  optional qualifier); the canonical string is derived immediately and
-  becomes `text`.
-
-Every Dayte therefore has a textual form from birth — operation results
-like `truncateTo` are parts-constructed values. (Interval operations,
-whose results could not satisfy this rule, are out of milestone one — see
-[07-comparison-semantics.md](07-comparison-semantics.md) D4.)
-
-## Open questions
-
-- **O1 — bounds representation**: language-native types, an internal
-  instant type, or Daytes?
-- Memory posture for bulk parsing (interning of `text`?).
+Wyndow bounds, canonical strings, and other derived values are computed
+on first access and cached, so construction stays cheap for bulk parsing.
+Memoisation must be invisible: values remain logically immutable
+(compute-then-store of an immutable result under the GIL in Python;
+closure- or WeakMap-based caches compatible with `Object.freeze` in
+TypeScript), and two equal values always produce identical derived
+results regardless of cache state. Nothing beyond this is specified about
+memory behaviour — interning or pooling of `text` is a private
+implementation optimisation, not a design concern.
