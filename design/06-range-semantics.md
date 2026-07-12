@@ -19,6 +19,12 @@ In the ideal, a wyndow would be a continuous probability distribution over
 moments; milestone one implements its support — the interval — and imposes
 no distribution on it.
 
+A wyndow is not definitionally tied to a single period's precision: in
+milestone one every wyndow is **derived** (precision plus widening), but
+the model admits **explicitly stated** wyndow bounds later (EDTF interval
+text such as `2019/2023` read as "one moment, somewhere between fixed
+bounds" — see [01-temporal-model.md](01-temporal-model.md), D2).
+
 The prose term is **wyndow** everywhere; "range" is retired (it invites
 reading a Dayte as a period).
 

@@ -74,3 +74,8 @@ future EDTF work.
   (per-component qualification, `X` digits, seasons, intervals, sets) has
   unambiguous syntactic room alongside the designator and qualifier
   decisions.
+- Interval text (`2019/2023`) is conceptually overloaded: it can state a
+  Dayte's explicit wyndow (one moment between fixed bounds) or a Raynge (a
+  period). When intervals enter the grammar, the API must require the
+  caller to declare which is being recorded — parsing alone must never
+  choose.

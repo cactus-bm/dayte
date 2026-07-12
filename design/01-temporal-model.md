@@ -70,6 +70,20 @@ itself: what earlier drafts called a value's "range" is its wyndow, and
 period-shaped data is a Raynge of two Daytes. (Raynge is future work — not
 one of the eleven milestone issues.)
 
+The distinction is **conceptual, not syntactic** (clarified 2026-07-12).
+EDTF interval text such as `2019/2023` does not by itself denote a Raynge:
+
+- recording one event whose moment is unknown **within fixed bounds**
+  ("emigrated sometime between 2019 and 2023") is a **Dayte** — a wyndow
+  stated explicitly rather than derived from a single period's precision;
+- recording something that **continued** across that time ("employed from
+  2019 to 2023") is a **Raynge**.
+
+The same text can express either; which type is being recorded is the
+caller's declaration, never an inference from syntax. Explicitly bounded
+wyndows are future grammar work; milestone one derives every wyndow from
+precision (plus widening).
+
 ## What a Dayte preserves
 
 - The original textual representation, byte-for-byte (`parsed_from`), when
