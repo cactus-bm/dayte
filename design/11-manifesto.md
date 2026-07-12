@@ -22,8 +22,8 @@ rather than duplicating them.
 The manifesto is built around the canonical sentence from
 [01-temporal-model.md](01-temporal-model.md):
 
-> A Dayte is a contextual record of *when* that preserves accuracy and
-> does not invent precision.
+> A Dayte is a contextual record of *when* that acknowledges uncertainty,
+> preserves accuracy and does not invent precision.
 
 ## Agreed outline
 

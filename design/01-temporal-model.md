@@ -7,8 +7,8 @@ Status: **drafting** — core framing decided 2026-07-12.
 
 ### D1 — The definition
 
-> **A Dayte is a contextual record of *when* that preserves accuracy and
-> does not invent precision.**
+> **A Dayte is a contextual record of *when* that acknowledges
+> uncertainty, preserves accuracy and does not invent precision.**
 
 (Project owner, 2026-07-12 — the canonical framing sentence.)
 
@@ -25,13 +25,18 @@ Unpacking each word deliberately:
   a half-open interval of possible instants
   ([06-range-semantics.md](06-range-semantics.md)), and all reasoning
   (comparison, overlap, containment) derives from that meaning.
+- **acknowledges uncertainty** — not knowing is a first-class state, never
+  an error to paper over. A month is honestly a month-wide interval; where
+  knowledge is genuinely ambiguous (a multi-zone country as context, a DST
+  overlap), the denoted interval **widens** to cover every reading, and
+  definite predicates answer only what is true in all of them. Dayte says
+  less rather than guessing more — and the reserved EDTF qualifiers
+  (`?`/`~`) will make stated uncertainty explicit in the record itself.
 - **preserves accuracy** — what is known is kept exactly: the text, the
   stated components, the stated zone, the attached context.
 - **does not invent precision** — what is *not* known is never fabricated:
   no fabricated midnights or first-of-months, no assumed timezone, no
-  silent precision upgrades. Where knowledge is genuinely ambiguous
-  (multi-zone context, DST overlap), the denoted interval **widens** —
-  Dayte says less, never guesses more.
+  silent precision upgrades.
 
 Note the deliberate distinction: **accuracy** is faithfulness to what was
 stated; **precision** is how fine the statement is. Dayte maximises the
