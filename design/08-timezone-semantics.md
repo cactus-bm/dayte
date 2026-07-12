@@ -13,9 +13,9 @@ problem **is a problem for times, not dates**.
 
 - **Date-precision values** (year, month, day) are calendar statements.
   They order against other values — including zoned, time-bearing ones — by
-  their calendar ranges, without needing a zone resolved: a date with no
+  their calendar wyndows, without needing a zone resolved: a date with no
   time sorts **before** a more precise time within/after it when ascending
-  (by range start) and **after** it when descending (by range end). No
+  (by wyndow start) and **after** it when descending (by wyndow end). No
   error, no guessing — this falls out of comparing by the half-open bounds
   defined in [06-range-semantics.md](06-range-semantics.md).
 - **Time-precision values** (hour, minute, second) are where a zone
@@ -45,7 +45,7 @@ A value parsed from a string can never carry zone context (see
 [09-serialization.md](09-serialization.md) — `parsed_from` and zone context
 are mutually exclusive by invariant).
 
-### D3 — Ambiguous context widens the range
+### D3 — Ambiguous context widens the wyndow
 
 When zone context names multiple candidate zones (a multi-zone country such
 as `US`), the value's wyndow **widens** to span the earliest and
