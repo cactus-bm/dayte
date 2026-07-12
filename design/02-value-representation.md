@@ -33,7 +33,7 @@ Consequences:
   2026-07-11): a value with `tz: "Atlantic/Bermuda"` is not equal to the
   same components without it — they can denote different instants.
 - Hashing must be derived from (components, precision, zone, zone context)
-  — never from `parsed_from`.
+  — never from the raw `text`.
 - Python `__eq__`/`__hash__` and a TypeScript `equals()` must agree vector
   by vector in the shared conformance corpus (JS `===` remains reference
   identity; document this).
@@ -55,18 +55,21 @@ Consequences:
 
 ### D3 — Field inventory
 
-- `parsed_from` — optional; the exact original text for parsed values,
-  absent for constructed ones. Drives JSON form selection (see
-  [09-serialization.md](09-serialization.md)).
+- `text` — **always present** (decided 2026-07-12): the exact original
+  string for string-constructed values, or the canonical string derived
+  from the parts for parts-constructed values. Drives JSON form selection
+  (see [09-serialization.md](09-serialization.md)). (Earlier drafts called
+  this `parsed_from` and made it optional; the two-constructor decision
+  makes it universal.)
 - `precision` — `year | month | day | hour | minute | second`.
 - Stated components down to the precision, nothing deeper.
 - `calendar` — fixed `iso8601` for now; stored for future extensibility.
 - `zone` — absent (floating) or the stated `Z`/offset from the text.
 - `tz` — optional caller-supplied **zone context** drawn from the tzdb: an
   IANA zone identifier, or an ISO 3166 country code standing for its tzdb
-  candidate-zone set. Never parsed from the temporal text, and **mutually
-  exclusive with `parsed_from`** — a value created from a string cannot
-  carry zone context (see
+  candidate-zone set. Never parsed from the temporal text — it arrives
+  only as the optional constructor argument (available on **both**
+  constructor forms) or via attachment (see
   [08-timezone-semantics.md](08-timezone-semantics.md)). The earlier
   free-form location sketch (lat/long, state, city) is removed.
 - Uncertainty qualifiers (EDTF-style `?` uncertain / `~` approximate) —
@@ -76,8 +79,23 @@ Consequences:
   of the statement and therefore of structural equality.
 
 All values are **frozen at construction**; every "modification" (attaching
-zone context, truncating precision) returns a new value — and attaching
-zone context yields a **constructed** value: `parsed_from` is dropped.
+zone context, truncating precision) returns a new value — attaching zone
+context keeps the value's text and adds the context.
+
+### D5 — Two constructors: string, or parts that lead to a string
+
+(Decided 2026-07-12.) The public way to make a Dayte has exactly two
+forms, each with an optional `tz`:
+
+- **from a string** — the strict grammar parses it; the string is kept
+  verbatim as `text`;
+- **from parts** — components down to a chosen textual precision (plus
+  optional qualifier); the canonical string is derived immediately and
+  becomes `text`.
+
+Every Dayte therefore has a textual form from birth. (Operation results
+like `truncateTo` are parts-constructed values; `intersection` results are
+the standing anomaly — explicit wyndows have no textual form yet, see O4.)
 
 ### D4 — Explicit-wyndow values exist
 

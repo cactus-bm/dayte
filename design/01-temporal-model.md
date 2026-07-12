@@ -95,7 +95,7 @@ precision (plus widening).
 - The stated components — populated only down to the stated precision.
 - The zone designator, only if one was stated in the text.
 - The uncertainty qualifier (`?`/`~`), when stated.
-- Caller-supplied zone context (tzdb), on constructed values only.
+- Caller-supplied zone context (tzdb) — optional on any value.
 
 ## What a Dayte refuses to invent
 
@@ -115,8 +115,10 @@ precision (plus widening).
    `start < end`; its bounds are pure functions of the value.
 4. All comparison behaviour derives from the wyndows plus stated
    precision — never from invented data.
-5. `parsed_from` and zone context are mutually exclusive on any single
-   value.
+5. Every value carries a textual form from construction: the string it
+   was parsed from, or the canonical string of the parts it was built
+   from. Zone context is knowledge alongside that text, never a
+   replacement for it.
 6. Structural equality: same stated components + precision + zone state +
    uncertainty qualifier + zone context ⇔ equal; hashing agrees.
 7. The Python and TypeScript implementations exhibit identical semantics

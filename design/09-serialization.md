@@ -5,24 +5,23 @@ Status: **drafting** — JSON strategy decided 2026-07-11.
 
 ## Decisions
 
-### D1 — `parsed_from` drives the JSON form
+### D1 — The value's text drives the JSON form
 
-Every Dayte carries an optional **`parsed_from`** field: the exact original
-text it was parsed from. Programmatically constructed values have no
-`parsed_from`.
+(Revised 2026-07-12 by the two-constructor decision.) Every Dayte carries
+its **text** from construction: the exact string it was parsed from, or
+the canonical string of the parts it was built from.
 
-JSON serialization switches on it:
+JSON serialization switches on whether the value carries anything beyond
+its text:
 
-- **`parsed_from` present** → the value serializes to that **plain JSON
-  string**, byte-for-byte. Round-trip fidelity is automatic: what was
-  parsed is what is emitted.
-- **`parsed_from` absent** (`None`/`null`/`undefined`) → the value
-  serializes to the **expanded JSON object** form, which itself includes an
-  optional `parsed_from` slot (null in this case) alongside the stated
-  components, precision, zone, and location.
+- **text only** (no `tz`) → the value serializes to its text as a **plain
+  JSON string**, byte-for-byte. Round-trip fidelity is automatic.
+- **anything more** (today: `tz` present) → the value serializes to the
+  **expanded JSON object** form of D4, which embeds the same text.
 
-Deserialization accepts both forms: a JSON string goes through the standard
-grammar parser; an object is validated against the expanded-form schema.
+Deserialization accepts both forms: a JSON string goes through the
+standard grammar parser; an object is validated against the expanded-form
+schema.
 
 ### D2 — Values are frozen and immutable (reaffirmed as a serialization prerequisite)
 
@@ -41,14 +40,12 @@ Consequences:
   [02-value-representation.md](02-value-representation.md)) must be
   invisible to serialization.
 
-### D3 — The string form is lossless by invariant
+### D3 — The string form is lossless by construction
 
-Zone context (`tz`) is **mutually exclusive** with `parsed_from` (decided
-2026-07-11): a value created from a string can never carry zone context,
-and attaching context to a parsed value produces a constructed value
-(dropping `parsed_from`). Therefore the D1 switch loses nothing: whenever
-`parsed_from` is present, the string *is* the whole value; every value
-carrying more than its text serializes as the object form.
+(Revised 2026-07-12.) The plain-string form is used **only** when the
+text fully describes the value; the moment a value carries more (`tz`),
+the object form is used and the text rides inside it. Nothing is ever
+dropped by serialization.
 
 ### D4 — The expanded object is canonical-string-core, and the string is mandatory
 

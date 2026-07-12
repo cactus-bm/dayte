@@ -63,8 +63,11 @@ bound order by a fixed cascade, identical in both languages:
 
 (Decided 2026-07-12.) The intersection of two Daytes is **still a Dayte**
 — a constructed value whose wyndow is the overlap of the two wyndows and
-which has no `parsed_from`. Disjoint operands (including merely touching
-ones, per the half-open convention) yield `None`/`null`.
+which has no originating text. Disjoint operands (including merely
+touching ones, per the half-open convention) yield `None`/`null`. (These
+are the standing anomaly against the every-value-has-text rule — see
+[02-value-representation.md](02-value-representation.md) O4 and the
+serialization open questions.)
 
 Consequence: constructed Daytes with **explicit wyndows** exist in
 milestone one — two zoned wyndows can overlap without nesting (e.g. hour

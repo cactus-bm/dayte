@@ -40,10 +40,10 @@ caller may attach to a value is drawn from the **IANA Time Zone Database**:
   3166 code mapping to its candidate zone set via `zone1970.tab`.
 
 No cities, no coordinates, no geographic datasets, no resolver plugins.
-Zone context is never parsed from the temporal text; it is caller-supplied.
-A value parsed from a string can never carry zone context (see
-[09-serialization.md](09-serialization.md) — `parsed_from` and zone context
-are mutually exclusive by invariant).
+Zone context is never parsed from the temporal text; it is caller-supplied
+— as the optional `tz` argument available on both constructor forms
+(string, or parts leading to a string), or attached later (returning a new
+value with the same text plus the context).
 
 ### D3 — Ambiguous context widens the wyndow
 
@@ -103,10 +103,9 @@ claim that the calendar day has an offset.
 value. A designator pins the instants but does not identify a place —
 `+01:00` is not `Europe/Paris` — so context legitimately records known
 place alongside a stated offset. On a zoned value, context **never alters
-the wyndow**; it is carried knowledge. (Attaching context still produces a
-constructed value — `parsed_from` drops, per the exclusivity invariant.)
-No designator-versus-zone conflict check is performed in milestone one;
-see open questions.
+the wyndow**; it is carried knowledge alongside the value's text. No
+designator-versus-zone conflict check is performed in milestone one; see
+open questions.
 
 ## Anti-pitfall guarantees (standing, from the temporal model)
 

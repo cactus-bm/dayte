@@ -75,9 +75,9 @@ fine → coarse conversion only (`day → month`, `minute → hour`, …):
   under structural equality.
 - Truncating to the value's own precision returns an equal value;
   requesting a **finer** precision is an error.
-- The result is a **constructed** value: `parsed_from` is dropped (the
-  result was not parsed from any text), so it serializes in the object /
-  canonical form per [09-serialization.md](09-serialization.md).
+- The result is a **parts-constructed** value: its text is the canonical
+  string of the truncated components (the original string is not carried
+  through), per [09-serialization.md](09-serialization.md).
 - Zone context (`tz`) carries over to the result.
 - **Zone designators exist only at time precision** (decided 2026-07-12):
   truncating a zoned value to day or coarser drops the designator — the
