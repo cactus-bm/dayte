@@ -24,14 +24,17 @@ components under an innocent name.
 | `year`, floating | — (via bounds only) | explicit-choice |
 | `month`, floating | `Temporal.PlainYearMonth` | lossless |
 | `day`, floating | `Temporal.PlainDate` | lossless |
-| `hour/minute/second`, floating | `Temporal.PlainDateTime` | lossless* |
+| `second`, floating | `Temporal.PlainDateTime` | lossless |
+| `hour`/`minute`, floating | via bounds accessors | explicit-choice |
 | any zoned | `Temporal.Instant` / `ZonedDateTime` | lossless at second precision; explicit-choice below it |
 | any + zone context | via widened instant bounds | explicit-choice |
 
-`*` hour/minute precision → `PlainDateTime` zero-fills finer fields in the
-Temporal value — decide whether that counts as inventing (bounds-based
-alternative) or as an accepted representation limit, and mark the cell
-accordingly.
+(Decided 2026-07-12.) No innocent `toPlainDateTime()` exists for hour- or
+minute-precision values: zero-filling under an innocent name is inventing.
+Callers take an explicitly named bound (e.g. `toEarliestPlainDateTime()` —
+the wyndow start, which equals the zero-filled value, but the name shows
+the choice). Second precision maps losslessly (every stated component maps
+1:1; see open questions for the sub-second nuance).
 
 Inbound constructors (`from(...)`) accept `PlainYearMonth`, `PlainDate`,
 `PlainDateTime`, `ZonedDateTime`, `Instant`, yielding the honest
@@ -44,8 +47,10 @@ The explicit escape hatches are bound-based and loudly named:
 
 ## Open questions
 
-- Resolve the `*` question above — zero-filled `PlainDateTime` versus
-  bounds-only for sub-second-precision values.
+- The sub-second nuance of the lossless `second` cell: `PlainDateTime`
+  carries nanosecond zeros where a Dayte honestly has a one-second wyndow
+  — accept as a representation limit (recommended) or push seconds through
+  bounds accessors too?
 - `Temporal.PlainTime`: refuse (no date-less values in the grammar) —
   confirm.
 - Minimum supported engines / polyfill recommendation at implementation

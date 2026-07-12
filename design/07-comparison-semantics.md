@@ -40,7 +40,35 @@ two orders. Cross-language parity beats operator convenience. `==` remains
 structural equality per
 [02-value-representation.md](02-value-representation.md).
 
-### D3 — Definite predicates are honest under widening
+### D3 — Deterministic tie-breaking: coarse before fine
+
+(Decided 2026-07-12.) Within each comparator, values sharing the relevant
+bound order by a fixed cascade, identical in both languages:
+
+1. the comparator's bound (wyndow start for `byEarliest`, wyndow end for
+   `byLatest`);
+2. precision, **coarser first** (`2025`, then `2025-01`, then
+   `2025-01-01` — the year heads its months and days, mirroring
+   containment);
+3. remaining stated components;
+4. zone state;
+5. uncertainty qualifier.
+
+### D4 — `intersection` returns a Dayte without `parsed_from`
+
+(Decided 2026-07-12.) The intersection of two Daytes is **still a Dayte**
+— a constructed value whose wyndow is the overlap of the two wyndows and
+which has no `parsed_from`. Disjoint operands (including merely touching
+ones, per the half-open convention) yield `None`/`null`.
+
+Consequence: constructed Daytes with **explicit wyndows** exist in
+milestone one — two zoned wyndows can overlap without nesting (e.g. hour
+precision at offsets `+00:00` and `-00:30`), so an intersection wyndow
+need not align to any precision period. The value representation must
+accommodate this
+([02-value-representation.md](02-value-representation.md)).
+
+### D5 — Definite predicates are honest under widening
 
 Predicates fire only when guaranteed by the wyndows. For values whose
 wyndow is widened by ambiguous zone context or DST overlap
@@ -49,16 +77,14 @@ every candidate reading, else false.
 
 ## Open questions
 
-- Tie-breaking within each comparator for deterministic sorts (proposal:
-  bound, then precision coarse-to-fine, then components, then zone state) —
-  must be identical in both languages.
 - "Possibly" relationships: are `mayBeBefore`-style predicates offered, or
-  documented compositions (e.g. `!isAfter && !isBefore` ⇒ ranges touch or
+  documented compositions (e.g. `!isAfter && !isBefore` ⇒ wyndows touch or
   overlap)?
-- `intersection` result when operands merely touch (half-open ⇒ empty) and
-  its return type — noting a Dayte is never a period, so a non-aligned
-  intersection cannot be a Dayte (a bounds pair? a future Raynge?);
-  whether `union`/`span` ships.
+- The precision and equality semantics of explicit-wyndow Daytes
+  (intersection results): what does `precision` report, and how do they
+  hash? (Follows into
+  [02-value-representation.md](02-value-representation.md).)
+- Whether `union`/`span` ships alongside `intersection`.
 - Do the comparator factories accept an option to resolve floating values
   with a zone for the duration of one sort?
 - `?`/`~` qualifiers and predicates: current position is that qualifiers

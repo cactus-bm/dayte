@@ -86,6 +86,17 @@ edge:
 No "earlier/later" reading is ever chosen silently; definite predicates
 obey D3's rule (true only when true in every reading).
 
+### D6 — Zone designators exist only at time precision
+
+(Decided 2026-07-12.) A zone designator only makes sense when precision is
+hour or finer. The grammar already enforces this for parsed values
+(designators attach only to `T`-bearing forms), and truncation preserves
+it: crossing into date precision drops the designator
+([05-precision-model.md](05-precision-model.md)). Date-precision values
+are therefore **always floating** — though they may carry zone *context*
+(`tz`), which is a different thing: stated knowledge about where, not a
+claim that the calendar day has an offset.
+
 ## Anti-pitfall guarantees (standing, from the temporal model)
 
 - Parsing never consults the host machine's timezone or locale.

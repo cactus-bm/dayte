@@ -79,6 +79,15 @@ All values are **frozen at construction**; every "modification" (attaching
 zone context, truncating precision) returns a new value — and attaching
 zone context yields a **constructed** value: `parsed_from` is dropped.
 
+### D4 — Explicit-wyndow values exist
+
+(Decided 2026-07-12, via comparison D4.) `intersection` returns a
+constructed Dayte whose wyndow is the overlap of its operands' wyndows —
+which need not align to any precision period. The representation must
+therefore express a value whose wyndow is given by **explicit bounds**
+rather than derived from components + precision. Exact shape (a bounds
+override field? a distinct internal kind?) is open — see O4.
+
 ## Open questions
 
 - **O1 — bounds representation**: language-native types, an internal
@@ -86,4 +95,7 @@ zone context yields a **constructed** value: `parsed_from` is dropped.
 - **O2 — `tz` field shape**: plain string (IANA id or ISO 3166 code,
   distinguished by tzdb lookup) versus a tagged form; and the field's
   public name.
+- **O4 — explicit-wyndow values**: their stored shape, what `precision`
+  reports, their components (none?), equality/hashing, and their expanded
+  JSON object form (which must be able to state bounds).
 - Memory posture for bulk parsing (interning of `parsed_from`?).

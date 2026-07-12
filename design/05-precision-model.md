@@ -25,10 +25,12 @@ fine → coarse conversion only (`day → month`, `minute → hour`, …):
 - The result is a **constructed** value: `parsed_from` is dropped (the
   result was not parsed from any text), so it serializes in the object /
   canonical form per [09-serialization.md](09-serialization.md).
-- Zone context (`tz`) carries over to the result. The zone designator
-  parsed from text (e.g. `...T14:30Z` → truncated to day precision) raises
-  the question of whether the designator survives date-precision truncation
-  — see open questions.
+- Zone context (`tz`) carries over to the result.
+- **Zone designators exist only at time precision** (decided 2026-07-12):
+  truncating a zoned value to day or coarser drops the designator — the
+  result is **floating**, because a timezone no longer makes sense once
+  precision is coarser than an hour. Truncation *within* time precisions
+  (second → minute, minute → hour) keeps the designator.
 
 Rationale: truncation discards knowledge, the exact opposite of inventing
 it, so it is philosophically safe; and "group by month/year" is one of the
@@ -45,9 +47,6 @@ most common business needs the library must serve directly.
 
 ## Open questions
 
-- Does a zone designator survive truncation across the date/time boundary
-  (second-precision `...Z` value truncated to day precision — is the result
-  zoned or floating)?
 - Terminology: the API says `precision` throughout — confirm as the single
   sanctioned term (versus granularity/resolution) in the temporal model
   document.
