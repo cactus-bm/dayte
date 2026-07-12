@@ -50,10 +50,37 @@ and attaching context to a parsed value produces a constructed value
 `parsed_from` is present, the string *is* the whole value; every value
 carrying more than its text serializes as the object form.
 
+### D4 — The expanded object is canonical-string-core, and the string is mandatory
+
+(Decided 2026-07-12.) The expanded JSON object form is built around the
+value's text:
+
+```json
+{
+  "dayte": "2025-06~",
+  "tz": "Atlantic/Bermuda"
+}
+```
+
+- `"dayte"` holds the canonical string (for parsed values, `parsed_from`;
+  for constructed component values, the canonical form of their
+  components) and is **always present** — a canonical string only makes
+  sense if provided, and for now it always must be. The remaining fields
+  carry only what text cannot express (today: `tz`).
+- Reading an object re-parses the string and attaches the extra fields;
+  reading a bare JSON string is the plain-string form of D1.
+- Consequence (for now): **explicit-wyndow values are not
+  JSON-serializable** — they have no textual form in the current grammar.
+  Resolving this (interval text? a bounds extension field?) is deliberately
+  deferred; see open questions.
+
 ## Open questions
 
-- The expanded object's exact field names and shape (`{"dayte": ...}`
-  envelope versus flat), and its schema/versioning story.
+- Serializing explicit-wyndow values (intersection results): future
+  interval text, a bounds extension of the object form, or permanently
+  unserializable-by-design?
+- Whether the object form needs an explicit schema version field, or the
+  mandatory-string shape is stable enough to version by addition only.
 - Canonical text form (`toCanonicalString()`) for constructed values:
   exact character-by-character spec per precision.
 - Python `json.dumps` integration (encoder/`default=` guidance) and
