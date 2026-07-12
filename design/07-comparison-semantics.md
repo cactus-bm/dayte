@@ -61,3 +61,7 @@ every candidate reading, else false.
   whether `union`/`span` ships.
 - Do the comparator factories accept an option to resolve floating values
   with a zone for the duration of one sort?
+- `?`/`~` qualifiers and predicates: current position is that qualifiers
+  do not alter wyndows or predicate results (they are preserved
+  properties of the record) — confirm, or design a qualified-result
+  variant.

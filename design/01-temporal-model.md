@@ -118,9 +118,8 @@ one of the eleven milestone issues.)
 
 ## Open questions
 
-- How first-order uncertainty (`?`/`~`) enters milestone one: in the
-  grammar itself, or representation-first with textual support scheduled
-  next (see [02-value-representation.md](02-value-representation.md) and
-  [03-grammar.md](03-grammar.md)).
+- Whether `?`/`~` qualifiers should influence any predicate or remain
+  purely a preserved property of the record in milestone one (current
+  position: preserved property; wyndows unchanged).
 - Whether the probability-distribution ideal ever becomes API (a weighted
   wyndow), or remains the model's explanatory north star.

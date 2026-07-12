@@ -46,13 +46,31 @@ Rationale: strictness makes round-tripping trivially exact and keeps two
 spellings of the same statement out of the wild. Leniency can always be
 added later without breaking anything; the reverse is impossible.
 
+### D3 — Uncertainty qualifiers are in the milestone-one grammar
+
+(Decided 2026-07-12.) Uncertainty is first-order in the model, so it is
+sayable from day one. Any accepted value may carry **exactly one** final
+qualifier character, applying to the **whole value** (EDTF level 1):
+
+- `?` — uncertain: `2025?`, `2025-06?`, `2025-12-14T14:30Z?`
+- `~` — approximate: `2025~`, `2025-06-14~`
+
+The qualifier is the last character, after any zone designator. Qualified
+values have the same precision and wyndow as their unqualified form — the
+qualifier marks the record as dubious/estimated without redefining its
+bounds (no numeric widening is defined by the standard, and Dayte invents
+none). Qualifiers are part of the statement: they participate in
+structural equality and round-trip through `parsed_from`.
+Per-component qualification (`2004-?06`) and `X` unspecified digits remain
+future EDTF work.
+
 ## Open questions
 
 - Offset numeric range: is `±14:00` the cap (current real-world extreme),
   or any `±HH:MM` with `HH ≤ 23`?
-- Uncertainty is now **first-order in the model** (2026-07-12): decide
-  whether `?`/`~` qualifiers enter the milestone-one grammar or arrive in
-  the first revision after it.
-- EDTF forward-compatibility appendix: confirm each planned EDTF feature
-  (`?`, `~`, `X` digits, seasons, intervals, sets) has unambiguous
-  syntactic room alongside the designator decision.
+- Does `%` (uncertain **and** approximate, EDTF level 1) ship alongside
+  `?` and `~`, or wait for the EDTF revision?
+- EDTF forward-compatibility appendix: confirm each remaining EDTF feature
+  (per-component qualification, `X` digits, seasons, intervals, sets) has
+  unambiguous syntactic room alongside the designator and qualifier
+  decisions.

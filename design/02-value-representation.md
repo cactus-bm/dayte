@@ -70,10 +70,10 @@ Consequences:
   [08-timezone-semantics.md](08-timezone-semantics.md)). The earlier
   free-form location sketch (lat/long, state, city) is removed.
 - Uncertainty qualifiers (EDTF-style `?` uncertain / `~` approximate) —
-  **first-order in the model** (decided 2026-07-12), not merely reserved:
-  the representation must carry them from milestone one; whether the
-  milestone-one *grammar* also accepts them is an open question in
-  [03-grammar.md](03-grammar.md).
+  **first-order in the model** (decided 2026-07-12): carried in the
+  representation from milestone one, parseable per
+  [03-grammar.md](03-grammar.md) D3 (whole-value, final character), part
+  of the statement and therefore of structural equality.
 
 All values are **frozen at construction**; every "modification" (attaching
 zone context, truncating precision) returns a new value — and attaching
