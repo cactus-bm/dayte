@@ -77,6 +77,7 @@ one of the eleven milestone issues.)
 - The stated precision: `year | month | day | hour | minute | second`.
 - The stated components — populated only down to the stated precision.
 - The zone designator, only if one was stated in the text.
+- The uncertainty qualifier (`?`/`~`), when stated.
 - Caller-supplied zone context (tzdb), on constructed values only.
 
 ## What a Dayte refuses to invent
@@ -100,7 +101,7 @@ one of the eleven milestone issues.)
 5. `parsed_from` and zone context are mutually exclusive on any single
    value.
 6. Structural equality: same stated components + precision + zone state +
-   zone context ⇔ equal; hashing agrees.
+   uncertainty qualifier + zone context ⇔ equal; hashing agrees.
 7. The Python and TypeScript implementations exhibit identical semantics
    for identical inputs (enforced by the shared conformance corpus).
 
