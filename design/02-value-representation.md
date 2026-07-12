@@ -95,7 +95,9 @@ override field? a distinct internal kind?) is open — see O4.
 - **O2 — `tz` field shape**: plain string (IANA id or ISO 3166 code,
   distinguished by tzdb lookup) versus a tagged form; and the field's
   public name.
-- **O4 — explicit-wyndow values**: their stored shape, what `precision`
-  reports, their components (none?), equality/hashing, and their expanded
-  JSON object form (which must be able to state bounds).
+- **O4 — explicit-wyndow values** (partly resolved 2026-07-12): their
+  `precision` reports the finest ladder rung ≥ their wyndow size, per
+  [05-precision-model.md](05-precision-model.md) D1a. Still open: stored
+  shape, components (absent?), equality/hashing, and the expanded JSON
+  object form (which must be able to state bounds).
 - Memory posture for bulk parsing (interning of `parsed_from`?).
