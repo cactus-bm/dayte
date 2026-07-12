@@ -6,14 +6,19 @@ interpretation decided 2026-07-12.
 
 ## Decisions
 
-### D1 — A Dayte's wyndow is epistemic, and "wyndow" is its name
+### D1 — A Dayte's wyndow is the period of time it represents
 
-(Decided 2026-07-12.) A Dayte records one event at one conceptual moment;
-its **wyndow** is the half-open interval of moments that event could have
-been. The wyndow expresses *not knowing exactly when* — it is **not** a
-period of time. Period-shaped data ("from X to Y") is a **Raynge**: two
-Daytes, a future type outside this milestone
-(see [01-temporal-model.md](01-temporal-model.md), D2).
+(Decided 2026-07-12.) A **wyndow** is the period of time represented by a
+Dayte: the half-open interval within which its one conceptual moment lies.
+The Dayte records the moment; the wyndow is the period that bounds when it
+could have been — the Dayte itself is never a period, but its wyndow is
+one.
+
+A **Raynge** is the period of time between two Daytes, its bounds being
+the bounds of their respective wyndows: from the start of the first
+Dayte's wyndow to the end of the second's (so `Raynge(2019, 2023)` runs
+`[2019-01-01, 2024-01-01)`). Raynge is a future type outside this
+milestone (see [01-temporal-model.md](01-temporal-model.md), D2).
 
 In the ideal, a wyndow would be a continuous probability distribution over
 moments; milestone one implements its support — the interval — and imposes

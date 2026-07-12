@@ -23,9 +23,9 @@ Unpacking each word deliberately:
   qualifications. Context is always supplied knowledge, never guessed.
 - **of when** — a Dayte records something that happened at a particular
   **conceptual moment**. The event is not smeared across a period; it is
-  merely that *when it happened is not fully known*. The meaning of the
-  record is therefore its **wyndow**: the half-open interval of moments
-  the event could have been
+  merely that *when it happened is not fully known*. The record's
+  **wyndow** is the period of time it represents: the half-open interval
+  within which the moment lies
   ([06-range-semantics.md](06-range-semantics.md)). All reasoning
   (comparison, overlap, containment) derives from the wyndow. In an ideal
   world the wyndow would be a continuous probability distribution over
@@ -58,12 +58,15 @@ strictly apart:
 
 - **A Dayte reflects something that happened at a particular conceptual
   moment** — it is merely that *when* it happened is not (fully) known.
-  Its wyndow is epistemic: the set of moments the one event could have
-  been. A Dayte is never itself a period of time.
-- **A Raynge is two Daytes** — the period of time between two conceptual
-  moments (each end recorded with its own precision, context, and
-  uncertainty). Periods, durations-in-place, and "from X to Y" semantics
-  belong to Raynge, a composed future type, not to Dayte.
+  Its wyndow is the period of time it represents: the bounds on when that
+  moment could have been. The Dayte itself is never a period; its wyndow
+  is one.
+- **A Raynge is the period of time between two Daytes** — its bounds are
+  the bounds of their respective wyndows: the Raynge runs from the start
+  of the first Dayte's wyndow to the end of the second's (each end
+  recorded with its own precision, context, and uncertainty). Periods,
+  durations-in-place, and "from X to Y" semantics belong to Raynge, a
+  composed future type, not to Dayte.
 
 Consequently the library does **not** need interval-values inside Dayte
 itself: what earlier drafts called a value's "range" is its wyndow, and
@@ -123,9 +126,9 @@ precision (plus widening).
 
 - **precision** is the sanctioned term (not granularity, not resolution).
 - **accuracy** refers to faithfulness of preservation, per D1.
-- **wyndow** — the half-open interval of possible moments a Dayte denotes;
-  the sanctioned prose term (never "range", which invites confusion with
-  periods).
+- **wyndow** — the period of time represented by a Dayte: the half-open
+  interval within which its moment lies. The sanctioned prose term (never
+  "range").
 - **Raynge** — the future two-Dayte period type; not part of milestone
   one.
 - **floating** — no zone designator and no zone context; **zoned** — has a
