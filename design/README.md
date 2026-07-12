@@ -15,7 +15,7 @@ Python and TypeScript implementations once its status is **Decided**.
 | [06-range-semantics.md](06-range-semantics.md) | [#7](https://github.com/cactus-bm/dayte/issues/7) | drafting |
 | [07-comparison-semantics.md](07-comparison-semantics.md) | [#8](https://github.com/cactus-bm/dayte/issues/8) | drafting |
 | [08-timezone-semantics.md](08-timezone-semantics.md) | [#9](https://github.com/cactus-bm/dayte/issues/9) | drafting |
-| 09-serialization.md | [#10](https://github.com/cactus-bm/dayte/issues/10) | not started |
+| [09-serialization.md](09-serialization.md) | [#10](https://github.com/cactus-bm/dayte/issues/10) | drafting |
 | 10-temporal-interop.md | [#11](https://github.com/cactus-bm/dayte/issues/11) | not started |
 | 11-manifesto.md | [#12](https://github.com/cactus-bm/dayte/issues/12) | not started |
 
