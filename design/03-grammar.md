@@ -50,6 +50,9 @@ added later without breaking anything; the reverse is impossible.
 
 - Offset numeric range: is `±14:00` the cap (current real-world extreme),
   or any `±HH:MM` with `HH ≤ 23`?
+- Uncertainty is now **first-order in the model** (2026-07-12): decide
+  whether `?`/`~` qualifiers enter the milestone-one grammar or arrive in
+  the first revision after it.
 - EDTF forward-compatibility appendix: confirm each planned EDTF feature
   (`?`, `~`, `X` digits, seasons, intervals, sets) has unambiguous
   syntactic room alongside the designator decision.

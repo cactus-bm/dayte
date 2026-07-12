@@ -38,8 +38,8 @@ most common business needs the library must serve directly.
 
 | Capability | Behaviour |
 |---|---|
-| Bounds | Range width derives from precision ([06-range-semantics.md](06-range-semantics.md)) |
-| Comparison | Operates on ranges; precision never coerced ([07-comparison-semantics.md](07-comparison-semantics.md)) |
+| Wyndow | Wyndow width derives from precision ([06-range-semantics.md](06-range-semantics.md)) |
+| Comparison | Operates on wyndows; precision never coerced ([07-comparison-semantics.md](07-comparison-semantics.md)) |
 | Serialization | Emits exactly the stated components, never finer ([09-serialization.md](09-serialization.md)) |
 | Truncation | Fine → coarse only (D2) |
 

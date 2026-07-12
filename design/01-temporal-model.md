@@ -21,17 +21,26 @@ Unpacking each word deliberately:
   today, tzdb zone context
   ([08-timezone-semantics.md](08-timezone-semantics.md)); later, EDTF
   qualifications. Context is always supplied knowledge, never guessed.
-- **of when** — the meaning of the record is temporal: every Dayte denotes
-  a half-open interval of possible instants
-  ([06-range-semantics.md](06-range-semantics.md)), and all reasoning
-  (comparison, overlap, containment) derives from that meaning.
+- **of when** — a Dayte records something that happened at a particular
+  **conceptual moment**. The event is not smeared across a period; it is
+  merely that *when it happened is not fully known*. The meaning of the
+  record is therefore its **wyndow**: the half-open interval of moments
+  the event could have been
+  ([06-range-semantics.md](06-range-semantics.md)). All reasoning
+  (comparison, overlap, containment) derives from the wyndow. In an ideal
+  world the wyndow would be a continuous probability distribution over
+  moments; the interval is that ideal's practical form — its support —
+  with no distribution imposed on it.
 - **acknowledges uncertainty** — not knowing is a first-class state, never
-  an error to paper over. A month is honestly a month-wide interval; where
-  knowledge is genuinely ambiguous (a multi-zone country as context, a DST
-  overlap), the denoted interval **widens** to cover every reading, and
-  definite predicates answer only what is true in all of them. Dayte says
-  less rather than guessing more — and the reserved EDTF qualifiers
-  (`?`/`~`) will make stated uncertainty explicit in the record itself.
+  an error to paper over; it is the very nature of a Dayte that the moment
+  may be known only coarsely. A month-precision value honestly admits a
+  month-wide wyndow; where knowledge is ambiguous (a multi-zone country
+  as context, a DST overlap), the wyndow **widens** to cover every
+  reading, and definite predicates answer only what is true in all of
+  them. Dayte says less rather than guessing more — and EDTF-style
+  qualifiers (`?` uncertain, `~` approximate) are a first-order part of
+  the model, letting the record itself state that its content is dubious
+  or estimated.
 - **preserves accuracy** — what is known is kept exactly: the text, the
   stated components, the stated zone, the attached context.
 - **does not invent precision** — what is *not* known is never fabricated:
@@ -41,6 +50,25 @@ Unpacking each word deliberately:
 Note the deliberate distinction: **accuracy** is faithfulness to what was
 stated; **precision** is how fine the statement is. Dayte maximises the
 former and refuses to inflate the latter.
+
+### D2 — A Dayte is one moment; a Raynge is a period
+
+(Decided 2026-07-12.) Two ideas that timestamp-centric APIs blur are kept
+strictly apart:
+
+- **A Dayte reflects something that happened at a particular conceptual
+  moment** — it is merely that *when* it happened is not (fully) known.
+  Its wyndow is epistemic: the set of moments the one event could have
+  been. A Dayte is never itself a period of time.
+- **A Raynge is two Daytes** — the period of time between two conceptual
+  moments (each end recorded with its own precision, context, and
+  uncertainty). Periods, durations-in-place, and "from X to Y" semantics
+  belong to Raynge, a composed future type, not to Dayte.
+
+Consequently the library does **not** need interval-values inside Dayte
+itself: what earlier drafts called a value's "range" is its wyndow, and
+period-shaped data is a Raynge of two Daytes. (Raynge is future work — not
+one of the eleven milestone issues.)
 
 ## What a Dayte preserves
 
@@ -65,9 +93,9 @@ former and refuses to inflate the latter.
 1. Values are immutable — frozen at construction; all operations return
    new values.
 2. `parse(s)` followed by serialization yields `s` exactly.
-3. Every value denotes a half-open interval `[start, end)` with
-   `start < end`; bounds are pure functions of the value.
-4. All comparison behaviour derives from the denoted intervals plus stated
+3. Every value denotes a half-open wyndow `[start, end)` with
+   `start < end`; its bounds are pure functions of the value.
+4. All comparison behaviour derives from the wyndows plus stated
    precision — never from invented data.
 5. `parsed_from` and zone context are mutually exclusive on any single
    value.
@@ -80,12 +108,19 @@ former and refuses to inflate the latter.
 
 - **precision** is the sanctioned term (not granularity, not resolution).
 - **accuracy** refers to faithfulness of preservation, per D1.
+- **wyndow** — the half-open interval of possible moments a Dayte denotes;
+  the sanctioned prose term (never "range", which invites confusion with
+  periods).
+- **Raynge** — the future two-Dayte period type; not part of milestone
+  one.
 - **floating** — no zone designator and no zone context; **zoned** — has a
   designator; **contextual** — floating text plus tzdb context.
 
 ## Open questions
 
-- Whether "Dayte" (the type) needs a distinct name for the *denoted
-  interval* in prose ("range" is the working term).
-- How EDTF uncertainty/approximation will qualify the definition's
-  "record" (reserved, not designed yet).
+- How first-order uncertainty (`?`/`~`) enters milestone one: in the
+  grammar itself, or representation-first with textual support scheduled
+  next (see [02-value-representation.md](02-value-representation.md) and
+  [03-grammar.md](03-grammar.md)).
+- Whether the probability-distribution ideal ever becomes API (a weighted
+  wyndow), or remains the model's explanatory north star.

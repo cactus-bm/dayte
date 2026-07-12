@@ -1,19 +1,36 @@
-# Range semantics
+# Wyndow semantics
 
 Tracks issue [#7 — Implement range semantics](https://github.com/cactus-bm/dayte/issues/7).
-Status: **drafting** — boundary convention decided 2026-07-11.
+Status: **drafting** — boundary convention decided 2026-07-11; wyndow
+interpretation decided 2026-07-12.
 
 ## Decisions
 
-### D1 — Ranges are half-open intervals: `[start, next-period-start)`
+### D1 — A Dayte's wyndow is epistemic, and "wyndow" is its name
 
-Every Dayte's implied range is the half-open interval from the first instant
-of its stated period (inclusive) to the first instant of the *following*
-period (exclusive).
+(Decided 2026-07-12.) A Dayte records one event at one conceptual moment;
+its **wyndow** is the half-open interval of moments that event could have
+been. The wyndow expresses *not knowing exactly when* — it is **not** a
+period of time. Period-shaped data ("from X to Y") is a **Raynge**: two
+Daytes, a future type outside this milestone
+(see [01-temporal-model.md](01-temporal-model.md), D2).
+
+In the ideal, a wyndow would be a continuous probability distribution over
+moments; milestone one implements its support — the interval — and imposes
+no distribution on it.
+
+The prose term is **wyndow** everywhere; "range" is retired (it invites
+reading a Dayte as a period).
+
+### D2 — Wyndows are half-open intervals: `[start, next-period-start)`
+
+Every Dayte's wyndow runs from the first moment consistent with its
+statement (inclusive) to the first moment no longer consistent with it
+(exclusive).
 
 Examples:
 
-| Value | Range |
+| Value | Wyndow |
 |---|---|
 | `2025` | `[2025-01-01T00:00:00, 2026-01-01T00:00:00)` |
 | `2025-12` | `[2025-12-01T00:00:00, 2026-01-01T00:00:00)` |
@@ -25,28 +42,34 @@ Examples:
 Rationale:
 
 - No "last representable instant" problem: `23:59:59.999…` forces an
-  arbitrary sub-second resolution choice; an exclusive upper bound does not.
-- Adjacent periods compose exactly: December's end *is* January's start, so
-  a year tiles perfectly into its months, days, and seconds.
-- Matches the interval convention of Temporal, java.time, and most interval
-  arithmetic, easing interop.
+  arbitrary sub-second resolution choice; an exclusive upper bound does
+  not.
+- Adjacent wyndows compose exactly: December's exclusive end *is*
+  January's start, so a year tiles perfectly into its months, days, and
+  seconds.
+- Matches the interval convention of Temporal, java.time, and most
+  interval arithmetic, easing interop.
 
 Consequences:
 
-- The API's "latest possible instant" is expressed as an **exclusive end**;
+- The "latest possible moment" is expressed as an **exclusive end**;
   naming must make this impossible to misread (see open questions).
-- Adjacent values (e.g. `2025-12-14` and `2025-12-15`) share a boundary
-  instant but do **not** overlap — `overlaps` must be defined against the
-  half-open semantics and tested for exactly this case.
-- A second-precision value still denotes a one-second interval, not an
-  instant.
+- Values with adjacent wyndows (e.g. `2025-12-14` and `2025-12-15`) share
+  a boundary instant but do **not** overlap — `overlaps` is defined
+  against the half-open semantics and tested for exactly this case.
+- A second-precision value still admits a one-second wyndow: even at the
+  grammar's finest precision, the moment is not pinned exactly.
+- Zone-context ambiguity and DST edges **widen** the wyndow
+  ([08-timezone-semantics.md](08-timezone-semantics.md)); widening changes
+  the bounds, never the nature of the value.
 
 ## Open questions
 
-- Naming: `.start`/`.end`? `.earliest`/`.limit`? Does a convenience
-  "last instant at resolution r" accessor ship for display purposes?
-- What type are the bounds: floating values yield floating bounds, zoned
-  values yield instants (to be confirmed alongside
+- Naming of the accessors: `.start`/`.end`? `.earliest`/`.limit`? Does a
+  convenience "last moment at resolution r" accessor ship for display?
+- What type the bounds are: floating values yield floating bounds; zoned
+  or context-bearing values yield instants (confirm exact types per
+  language, with
   [08-timezone-semantics.md](08-timezone-semantics.md)).
 - Sub-second resolution where bounds meet language-native types
   (milliseconds in JS, microseconds in Python, nanoseconds in Temporal).

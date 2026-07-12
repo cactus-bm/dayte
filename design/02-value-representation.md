@@ -69,7 +69,11 @@ Consequences:
   carry zone context (see
   [08-timezone-semantics.md](08-timezone-semantics.md)). The earlier
   free-form location sketch (lat/long, state, city) is removed.
-- Reserved, unused space for EDTF uncertainty/approximation markers.
+- Uncertainty qualifiers (EDTF-style `?` uncertain / `~` approximate) —
+  **first-order in the model** (decided 2026-07-12), not merely reserved:
+  the representation must carry them from milestone one; whether the
+  milestone-one *grammar* also accepts them is an open question in
+  [03-grammar.md](03-grammar.md).
 
 All values are **frozen at construction**; every "modification" (attaching
 zone context, truncating precision) returns a new value — and attaching

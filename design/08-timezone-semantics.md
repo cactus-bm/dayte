@@ -48,7 +48,7 @@ are mutually exclusive by invariant).
 ### D3 — Ambiguous context widens the range
 
 When zone context names multiple candidate zones (a multi-zone country such
-as `US`), the value's instant range **widens** to span the earliest and
+as `US`), the value's wyndow **widens** to span the earliest and
 latest possibilities across all candidate zones. Definite predicates
 (`isBefore`, `contains`, …) fire only when true in **every** candidate
 zone. Dayte represents exactly what is known — never a conventional
@@ -60,7 +60,7 @@ When a floating time value is compared with a zoned time value:
 
 - **Floating value has zone context**: the floating time is interpreted in
   that context's zone(s) — widened per D3 when ambiguous — and the
-  comparison is between instant ranges.
+  comparison is between instant wyndows.
 - **Floating value has no context**: the comparison is performed **without
   timezones** — the zoned value participates with its wall-clock (local)
   components; the working assumption is that the floating value was
@@ -79,8 +79,8 @@ Consequences:
 edge:
 
 - **fall-back overlap** (the wall-clock time happened twice): the value's
-  instant range spans both occurrences;
-- **spring-forward gap** (the wall-clock time never happened): the range
+  wyndow spans both occurrences;
+- **spring-forward gap** (the wall-clock time never happened): the wyndow
   collapses to the transition instant where the clocks jumped.
 
 No "earlier/later" reading is ever chosen silently; definite predicates

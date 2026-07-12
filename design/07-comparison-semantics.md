@@ -8,12 +8,12 @@ range and timezone decisions.
 
 ### D1 — No single total order; two sanctioned comparators
 
-Reduced-precision values denote intervals, and intervals overlap, so no
-single `<` can always tell the truth. The library ships two explicit
+Reduced-precision values admit moment-wide-or-wider wyndows, and wyndows
+overlap, so no single `<` can always tell the truth. The library ships two explicit
 total-order comparators:
 
-- **by earliest possible instant** (range start), and
-- **by latest possible instant** (range end, exclusive per
+- **by earliest possible moment** (wyndow start), and
+- **by latest possible moment** (wyndow end, exclusive per
   [06-range-semantics.md](06-range-semantics.md)),
 
 exposed as comparator factories for sorting (working names
@@ -29,7 +29,8 @@ latest) — this falls out of the half-open bounds with no special cases.
 (Decided 2026-07-12.) Both languages expose the same named API and nothing
 else:
 
-- definite predicates: `isBefore`, `isAfter`, `contains`, `overlaps`;
+- definite predicates: `isBefore`, `isAfter`, `contains`, `overlaps`
+  (all statements about wyndows);
 - interval operation: `intersection` (details to be specified);
 - the two comparator factories above.
 
@@ -41,8 +42,8 @@ structural equality per
 
 ### D3 — Definite predicates are honest under widening
 
-Predicates fire only when guaranteed by the ranges. For values whose range
-is widened by ambiguous zone context or DST overlap
+Predicates fire only when guaranteed by the wyndows. For values whose
+wyndow is widened by ambiguous zone context or DST overlap
 ([08-timezone-semantics.md](08-timezone-semantics.md)), that means: true in
 every candidate reading, else false.
 
@@ -55,7 +56,8 @@ every candidate reading, else false.
   documented compositions (e.g. `!isAfter && !isBefore` ⇒ ranges touch or
   overlap)?
 - `intersection` result when operands merely touch (half-open ⇒ empty) and
-  its return type (a range type? a Dayte only when the result aligns to a
-  whole period?); whether `union`/`span` ships.
+  its return type — noting a Dayte is never a period, so a non-aligned
+  intersection cannot be a Dayte (a bounds pair? a future Raynge?);
+  whether `union`/`span` ships.
 - Do the comparator factories accept an option to resolve floating values
   with a zone for the duration of one sort?
