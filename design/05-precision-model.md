@@ -16,11 +16,11 @@ inventing components.
 
 ### D1a — The precision ladder, and precision as wyndow scale
 
-(Decided 2026-07-12.) Precision is defined for **every** value — including
-explicit-wyndow values (intersection results) — as **the finest ladder
-rung whose span is at least the size of the value's wyndow**. To make that
-measure meaningful, the ladder has intermediate rungs beyond the six
-textual ones (coarse → fine):
+(Decided 2026-07-12.) Precision is defined as **the finest ladder rung
+whose span is at least the size of the value's wyndow**. The ladder has
+intermediate rungs beyond the six textual ones so the measure stays
+meaningful for wyndows that don't align to a textual precision (widened
+wyndows today; whatever the future brings). Coarse → fine:
 
 | Rung | Span |
 |---|---|
@@ -59,9 +59,9 @@ textual ones (coarse → fine):
 | `microsecond` | 1 µs |
 
 `*` the six textual rungs — the only ones the grammar can state and the
-only ones a parsed value can have. For parsed/component values the two
-definitions coincide (a month value's wyndow is one month). An
-intersection with a 30-minute wyndow reports `half_hour`.
+only ones a constructed-from-parts value can have. For textual values the
+two definitions coincide (a month value's wyndow is one month); a
+30-minute wyndow would report `half_hour`.
 
 A happy alignment for the future: EDTF seasons are exactly
 `quarter_year`.

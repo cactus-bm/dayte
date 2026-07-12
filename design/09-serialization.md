@@ -66,16 +66,9 @@ value's text:
   carry only what text cannot express (today: `tz`).
 - Reading an object re-parses the string and attaches the extra fields;
   reading a bare JSON string is the plain-string form of D1.
-- Consequence (for now): **explicit-wyndow values are not
-  JSON-serializable** — they have no textual form in the current grammar.
-  Resolving this (interval text? a bounds extension field?) is deliberately
-  deferred; see open questions.
 
 ## Open questions
 
-- Serializing explicit-wyndow values (intersection results): future
-  interval text, a bounds extension of the object form, or permanently
-  unserializable-by-design?
 - Whether the object form needs an explicit schema version field, or the
   mandatory-string shape is stable enough to version by addition only.
 - Canonical text form (`toCanonicalString()`) for constructed values:

@@ -93,18 +93,10 @@ forms, each with an optional `tz`:
   optional qualifier); the canonical string is derived immediately and
   becomes `text`.
 
-Every Dayte therefore has a textual form from birth. (Operation results
-like `truncateTo` are parts-constructed values; `intersection` results are
-the standing anomaly — explicit wyndows have no textual form yet, see O4.)
-
-### D4 — Explicit-wyndow values exist
-
-(Decided 2026-07-12, via comparison D4.) `intersection` returns a
-constructed Dayte whose wyndow is the overlap of its operands' wyndows —
-which need not align to any precision period. The representation must
-therefore express a value whose wyndow is given by **explicit bounds**
-rather than derived from components + precision. Exact shape (a bounds
-override field? a distinct internal kind?) is open — see O4.
+Every Dayte therefore has a textual form from birth — operation results
+like `truncateTo` are parts-constructed values. (Interval operations,
+whose results could not satisfy this rule, are out of milestone one — see
+[07-comparison-semantics.md](07-comparison-semantics.md) D4.)
 
 ## Open questions
 
@@ -113,9 +105,4 @@ override field? a distinct internal kind?) is open — see O4.
 - **O2 — `tz` field shape**: plain string (IANA id or ISO 3166 code,
   distinguished by tzdb lookup) versus a tagged form; and the field's
   public name.
-- **O4 — explicit-wyndow values** (partly resolved 2026-07-12): their
-  `precision` reports the finest ladder rung ≥ their wyndow size, per
-  [05-precision-model.md](05-precision-model.md) D1a. Still open: stored
-  shape, components (absent?), equality/hashing, and the expanded JSON
-  object form (which must be able to state bounds).
 - Memory posture for bulk parsing (interning of `parsed_from`?).

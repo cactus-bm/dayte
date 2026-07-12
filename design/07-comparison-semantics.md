@@ -36,7 +36,6 @@ else:
   the relationship possible but not certain (`mayBeBefore(other)` ⇔ own
   wyndow start < other's wyndow end). The definite/possible split is the
   library's defining honesty; both directions are easy to say;
-- interval operation: `intersection` (returns a Dayte, see D4);
 - the two comparator factories above.
 
 Python does **not** implement `<`/`<=` (and `sorted()` without a `key` will
@@ -59,22 +58,17 @@ bound order by a fixed cascade, identical in both languages:
 4. zone state;
 5. uncertainty qualifier.
 
-### D4 — `intersection` returns a Dayte without `parsed_from`
+### D4 — No interval operations in milestone one
 
-(Decided 2026-07-12.) The intersection of two Daytes is **still a Dayte**
-— a constructed value whose wyndow is the overlap of the two wyndows and
-which has no originating text. Disjoint operands (including merely
-touching ones, per the half-open convention) yield `None`/`null`. (These
-are the standing anomaly against the every-value-has-text rule — see
-[02-value-representation.md](02-value-representation.md) O4 and the
-serialization open questions.)
-
-Consequence: constructed Daytes with **explicit wyndows** exist in
-milestone one — two zoned wyndows can overlap without nesting (e.g. hour
-precision at offsets `+00:00` and `-00:30`), so an intersection wyndow
-need not align to any precision period. The value representation must
-accommodate this
-([02-value-representation.md](02-value-representation.md)).
+(Decided 2026-07-12, superseding the earlier intersection decision.)
+`intersection`, `union`, and `span` are **removed from milestone one**.
+The predicates (`overlaps`, `contains`, `mayOverlap`, …) answer the
+questions that matter without producing a value; the *result* of an
+interval operation is period-shaped or textless (an intersection of two
+zoned wyndows need not align to any precision period, so it could not
+satisfy the every-value-has-text rule). Revisit alongside **Raynge**
+([issue #13](https://github.com/cactus-bm/dayte/issues/13)), where such
+results have a natural home.
 
 ### D5 — Definite predicates are honest under widening
 
@@ -85,11 +79,6 @@ every candidate reading, else false.
 
 ## Open questions
 
-- The precision and equality semantics of explicit-wyndow Daytes
-  (intersection results): what does `precision` report, and how do they
-  hash? (Follows into
-  [02-value-representation.md](02-value-representation.md).)
-- Whether `union`/`span` ships alongside `intersection`.
 - Do the comparator factories accept an option to resolve floating values
   with a zone for the duration of one sort?
 - `?`/`~` qualifiers and predicates: current position is that qualifiers
