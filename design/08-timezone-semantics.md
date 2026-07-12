@@ -1,8 +1,8 @@
 # Timezone semantics
 
 Tracks issue [#9 — Define timezone semantics](https://github.com/cactus-bm/dayte/issues/9).
-Status: **drafting** — date/time principle, the location concept, and the
-mixed-comparison policy decided 2026-07-11.
+Status: **drafting** — date/time principle, tzdb zone context, ambiguity
+widening, and the mixed-comparison policy decided 2026-07-11.
 
 ## Decisions
 
@@ -20,47 +20,56 @@ problem **is a problem for times, not dates**.
   defined in [06-range-semantics.md](06-range-semantics.md).
 - **Time-precision values** (hour, minute, second) are where a zone
   genuinely changes which instants are meant; their mixed comparisons are
-  governed by D2/D3 below.
+  governed by D2–D4 below.
 
 Rationale: dates in business logic (invoice dates, deadlines, birthdays)
 are meaningful without any zone; forcing zone resolution onto them would
 re-import the timestamp-centric mistake Dayte exists to avoid.
 
-### D2 — A Dayte may carry an optional **location**
+### D2 — Zone context comes from the tzdb, and only the tzdb
 
-Beyond the zone designator parsed from text, a Dayte has an optional
-caller-supplied **location**, which may be expressed as any of:
+An earlier sketch allowed a free-form location (lat/long, country, state,
+city). That is **removed** (decision 2026-07-11): the optional context a
+caller may attach to a value is drawn from the **IANA Time Zone Database**:
 
-- a latitude/longitude pair;
-- a country;
-- a state/region;
-- a city;
-- a timezone identifier.
+- canonically, an **IANA zone identifier** (`Europe/London`,
+  `Atlantic/Bermuda`) — the tzdb's design principle (one zone per region
+  whose clocks have agreed since 1970) is exactly the distinction Dayte
+  needs (London ≠ Lisbon even while their current offsets coincide);
+- a **country**, only in the sense the tzdb itself defines one: an ISO
+  3166 code mapping to its candidate zone set via `zone1970.tab`.
 
-The location is never parsed from the temporal text — it is contextual
-knowledge the caller attaches ("this date was recorded in Bermuda"). It
-applies to date-precision values as well as time-precision ones, replacing
-the earlier "locale" sketch.
+No cities, no coordinates, no geographic datasets, no resolver plugins.
+Zone context is never parsed from the temporal text; it is caller-supplied.
+A value parsed from a string can never carry zone context (see
+[09-serialization.md](09-serialization.md) — `parsed_from` and zone context
+are mutually exclusive by invariant).
 
-### D3 — Mixed floating/zoned time comparisons resolve via location, else wall clock
+### D3 — Ambiguous context widens the range
+
+When zone context names multiple candidate zones (a multi-zone country such
+as `US`), the value's instant range **widens** to span the earliest and
+latest possibilities across all candidate zones. Definite predicates
+(`isBefore`, `contains`, …) fire only when true in **every** candidate
+zone. Dayte represents exactly what is known — never a conventional
+"primary" zone.
+
+### D4 — Mixed floating/zoned time comparisons resolve via context, else wall clock
 
 When a floating time value is compared with a zoned time value:
 
-- **If the floating value has a location**: the floating time is
-  interpreted in that location's timezone, and the comparison is between
-  the resulting instants.
-- **If the floating value has no location**: the comparison is performed
-  **without timezones** — the zoned value participates with its wall-clock
-  (local) components; the working assumption is that the floating value
-  was recorded in local time. No error is raised and no zone is invented.
+- **Floating value has zone context**: the floating time is interpreted in
+  that context's zone(s) — widened per D3 when ambiguous — and the
+  comparison is between instant ranges.
+- **Floating value has no context**: the comparison is performed **without
+  timezones** — the zoned value participates with its wall-clock (local)
+  components; the working assumption is that the floating value was
+  recorded in local time. No error is raised and no zone is invented.
 
 Consequences:
 
-- Comparison never throws on mixed operands; the semantics are total and
-  documented.
-- Resolving a location to a timezone becomes a real capability of the
-  library (see open questions — resolution data and ambiguity policy).
-- Wall-clock comparison of a zoned value deliberately ignores its zone; the
+- Comparison never throws on mixed operands; the semantics are total.
+- Wall-clock comparison of a zoned value deliberately ignores its zone —
   documentation must state this loudly, since two zoned values themselves
   always compare as instants.
 
@@ -68,23 +77,20 @@ Consequences:
 
 - Parsing never consults the host machine's timezone or locale.
 - No result depends on where the code runs.
-- A floating value is never silently assigned a zone — a location is
-  explicit caller-supplied context, not an environmental guess.
+- A floating value is never silently assigned a zone — zone context is
+  explicit caller-supplied knowledge, not an environmental guess.
 
 ## Open questions
 
-- **Location → timezone resolution**: lat/long and city/country resolution
-  requires geographic data far beyond a datetime core. Pluggable resolver
-  interface with a tiny built-in for timezone-id locations? Where do the
-  data tables live (optional package)?
-- **Ambiguous locations**: a country or state spanning multiple zones
-  (USA, Russia) — error, require finer location, or produce a widened
-  instant range covering all candidate zones?
-- Does a location on a **zoned** value ever do anything (e.g. conflict
-  detection between designator and location)?
-- Bound types: floating values yield floating bounds; zoned (or
-  located-floating) values yield instants — confirm exact types per
+- tzdb data access per language: Python `zoneinfo` (stdlib) and the JS
+  environment's ICU/Temporal facilities — confirm neither implementation
+  bundles its own tzdb copy, and define behaviour for unknown zone ids
+  (tzdb version skew).
+- Resolving zone context to instants imports **DST gap/overlap** cases
+  (02:30 that never happened / happened twice): define the policy — widen
+  across both readings (consistent with D3), or something else?
+- Does zone context on an **already-zoned** value mean anything (conflict
+  detection between designator and context), or is it disallowed?
+- Bound types: floating values yield floating bounds; zoned or
+  context-bearing values yield instant bounds — confirm exact types per
   language.
-- DST: location-resolved zones are IANA-style and bring DST gap/overlap
-  cases into scope earlier than expected — define the policy or explicitly
-  defer it.

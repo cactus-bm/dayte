@@ -41,13 +41,17 @@ Consequences:
   [02-value-representation.md](02-value-representation.md)) must be
   invisible to serialization.
 
+### D3 — The string form is lossless by invariant
+
+Zone context (`tz`) is **mutually exclusive** with `parsed_from` (decided
+2026-07-11): a value created from a string can never carry zone context,
+and attaching context to a parsed value produces a constructed value
+(dropping `parsed_from`). Therefore the D1 switch loses nothing: whenever
+`parsed_from` is present, the string *is* the whole value; every value
+carrying more than its text serializes as the object form.
+
 ## Open questions
 
-- **Location versus the string form**: a parsed value that has been given a
-  location carries information the plain string cannot express. Serialize
-  as an object whenever location (or any non-textual field) is present,
-  reserving the string form for values the string fully describes? This is
-  the recommended resolution — to be confirmed.
 - The expanded object's exact field names and shape (`{"dayte": ...}`
   envelope versus flat), and its schema/versioning story.
 - Canonical text form (`toCanonicalString()`) for constructed values:

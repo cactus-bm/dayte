@@ -29,12 +29,14 @@ Rationale:
 
 Consequences:
 
-- Hashing must be derived from (components, precision, zone) — never from
-  `parsed_from`.
+- Equality covers the whole statement **including zone context** (decided
+  2026-07-11): a value with `tz: "Atlantic/Bermuda"` is not equal to the
+  same components without it — they can denote different instants.
+- Hashing must be derived from (components, precision, zone, zone context)
+  — never from `parsed_from`.
 - Python `__eq__`/`__hash__` and a TypeScript `equals()` must agree vector
   by vector in the shared conformance corpus (JS `===` remains reference
   identity; document this).
-- Open: whether **location** participates in equality (see O2).
 
 ### D2 — Derived values are lazy with memoisation
 
@@ -60,22 +62,24 @@ Consequences:
 - Stated components down to the precision, nothing deeper.
 - `calendar` — fixed `iso8601` for now; stored for future extensibility.
 - `zone` — absent (floating) or the stated `Z`/offset from the text.
-- `location` — optional caller-supplied context: lat/long, country, state,
-  city, or timezone identifier; never parsed from the temporal text (see
-  [08-timezone-semantics.md](08-timezone-semantics.md)).
+- `tz` — optional caller-supplied **zone context** drawn from the tzdb: an
+  IANA zone identifier, or an ISO 3166 country code standing for its tzdb
+  candidate-zone set. Never parsed from the temporal text, and **mutually
+  exclusive with `parsed_from`** — a value created from a string cannot
+  carry zone context (see
+  [08-timezone-semantics.md](08-timezone-semantics.md)). The earlier
+  free-form location sketch (lat/long, state, city) is removed.
 - Reserved, unused space for EDTF uncertainty/approximation markers.
 
 All values are **frozen at construction**; every "modification" (attaching
-a location, truncating precision) returns a new value.
+zone context, truncating precision) returns a new value — and attaching
+zone context yields a **constructed** value: `parsed_from` is dropped.
 
 ## Open questions
 
 - **O1 — bounds representation**: language-native types, an internal
   instant type, or Daytes?
-- **O2 — location in equality/hashing**: is a located date equal to the
-  same date without a location? (Structural reading says no — the
-  statement's context differs — but this needs an explicit call.)
-- **O3 — location representation**: a tagged union (`{kind: "latlong" |
-  "country" | "state" | "city" | "tz", ...}`) — exact shape to define with
-  the resolution design.
+- **O2 — `tz` field shape**: plain string (IANA id or ISO 3166 code,
+  distinguished by tzdb lookup) versus a tagged form; and the field's
+  public name.
 - Memory posture for bulk parsing (interning of `parsed_from`?).
