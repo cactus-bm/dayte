@@ -13,15 +13,15 @@ state** all match. Equality is about what was said, not about the interval
 it happens to denote and not about the raw text that said it.
 
 - `parse("2025-12") == parse("2025-12")` — always.
-- A month value is never equal to any day value, even a hypothetical range
-  twin: differing precision means differing statements.
+- A month value is never equal to any day value, even a hypothetical
+  wyndow twin: differing precision means differing statements.
 - If the grammar ever admits formatting variants (e.g. a lowercase `t`),
   they compare equal when the statement is the same; the original text is
   preserved for round-tripping but does not participate in equality.
 
 Rationale:
 
-- Extensional (same-range) equality would let values of different precision
+- Extensional (same-wyndow) equality would let values of different precision
   collapse together, destroying the human-statement identity the library
   exists to preserve.
 - Textual equality would make semantically identical values unequal on a
@@ -40,7 +40,7 @@ Consequences:
 
 ### D2 — Derived values are lazy with memoisation
 
-Range start/end, canonical strings, and other derived values are computed
+Wyndow start/end, canonical strings, and other derived values are computed
 on first access and cached. Construction stays cheap for bulk parsing.
 
 Consequences:
@@ -102,7 +102,4 @@ whose results could not satisfy this rule, are out of milestone one — see
 
 - **O1 — bounds representation**: language-native types, an internal
   instant type, or Daytes?
-- **O2 — `tz` field shape**: plain string (IANA id or ISO 3166 code,
-  distinguished by tzdb lookup) versus a tagged form; and the field's
-  public name.
-- Memory posture for bulk parsing (interning of `parsed_from`?).
+- Memory posture for bulk parsing (interning of `text`?).

@@ -64,7 +64,7 @@ values have the same precision and wyndow as their unqualified form — the
 qualifier marks the record as dubious/estimated without redefining its
 bounds (no numeric widening is defined by the standard, and Dayte invents
 none). Qualifiers are part of the statement: they participate in
-structural equality and round-trip through `parsed_from`.
+structural equality and round-trip through the value's text.
 Per-component qualification (`2004-?06`) and `X` unspecified digits remain
 future EDTF work.
 

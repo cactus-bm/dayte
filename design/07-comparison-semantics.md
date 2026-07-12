@@ -2,7 +2,7 @@
 
 Tracks issue [#8 — Implement comparison semantics](https://github.com/cactus-bm/dayte/issues/8).
 Status: **drafting** — API shape decided 2026-07-12; ordering derives from
-range and timezone decisions.
+the wyndow and timezone decisions.
 
 ## Decisions
 
@@ -77,11 +77,14 @@ wyndow is widened by ambiguous zone context or DST overlap
 ([08-timezone-semantics.md](08-timezone-semantics.md)), that means: true in
 every candidate reading, else false.
 
+Two consequences settled elsewhere land here for completeness: uncertainty
+qualifiers never alter a wyndow ([03-grammar.md](03-grammar.md), D3), so
+they never alter a predicate or comparator result; and mixed
+floating/zoned comparisons are total
+([08-timezone-semantics.md](08-timezone-semantics.md), D4), so the
+comparator factories need no zone-resolution option.
+
 ## Open questions
 
-- Do the comparator factories accept an option to resolve floating values
-  with a zone for the duration of one sort?
-- `?`/`~` qualifiers and predicates: current position is that qualifiers
-  do not alter wyndows or predicate results (they are preserved
-  properties of the record) — confirm, or design a qualified-result
-  variant.
+- None at present — remaining detail (bound types, conformance vectors)
+  is tracked in the sibling documents and the implementation issues.

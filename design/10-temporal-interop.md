@@ -38,8 +38,8 @@ the choice). Second precision maps losslessly (every stated component maps
 
 Inbound constructors (`from(...)`) accept `PlainYearMonth`, `PlainDate`,
 `PlainDateTime`, `ZonedDateTime`, `Instant`, yielding the honest
-corresponding precision and zone state (constructed values — no
-`parsed_from`).
+corresponding precision and zone state (parts-constructed values whose
+text is the canonical form).
 
 The explicit escape hatches are bound-based and loudly named:
 `toEarliestInstant()` / `toLatestInstant()` (exclusive end per

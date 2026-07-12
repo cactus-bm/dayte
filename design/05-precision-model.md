@@ -107,6 +107,3 @@ most common business needs the library must serve directly.
 - Does `truncateTo` accept only the six textual rungs (its result must be
   a stateable component value), or any rung (producing explicit-wyndow
   values)? Proposal: textual rungs only in milestone one.
-- Terminology: the API says `precision` throughout — confirm as the single
-  sanctioned term (versus granularity/resolution) in the temporal model
-  document.

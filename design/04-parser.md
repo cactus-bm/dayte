@@ -20,9 +20,11 @@ influence, no fallback to native `Date`/`datetime` parsing.
 
 ## Standing requirements (from the grammar and temporal model)
 
-- Output values carry `parsed_from` (the exact input), stated precision,
-  stated components only, and the zone designator when present; never zone
-  context.
+- Output values carry their `text` (the exact input, byte-for-byte),
+  stated precision, stated components only, and the zone designator when
+  present. Zone context is never read from the text — it arrives only via
+  the constructor's optional `tz` argument
+  ([02-value-representation.md](02-value-representation.md), D5).
 - Impossible dates reject (`2025-13`, `2025-02-30`, `2023-02-29`), valid
   leap days parse (`2024-02-29`).
 - Errors carry what was expected and where the input diverged; no partial

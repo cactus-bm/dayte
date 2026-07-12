@@ -25,8 +25,8 @@ schema.
 
 ### D2 — Values are frozen and immutable (reaffirmed as a serialization prerequisite)
 
-The `parsed_from` rule only works if a value can never drift from its
-original text — so Daytes are **frozen at construction**: no mutation API,
+The text-driven rule only works if a value can never drift from its
+text — so Daytes are **frozen at construction**: no mutation API,
 `Object.freeze`/frozen-dataclass enforcement, and all "modifications"
 produce new values. (This was already a temporal-model invariant; the JSON
 design makes it load-bearing.)
@@ -34,8 +34,8 @@ design makes it load-bearing.)
 Consequences:
 
 - `parse(s)` → JSON → parse round-trips exactly.
-- Constructed values are always explicit about their structure — they never
-  pretend to have a textual origin they lack.
+- Parts-constructed values serialize their canonical text, exactly as if
+  they had been parsed from it.
 - Any derived-value caching (lazy memoisation per
   [02-value-representation.md](02-value-representation.md)) must be
   invisible to serialization.
@@ -59,9 +59,8 @@ value's text:
 }
 ```
 
-- `"dayte"` holds the canonical string (for parsed values, `parsed_from`;
-  for constructed component values, the canonical form of their
-  components) and is **always present** — a canonical string only makes
+- `"dayte"` holds the value's `text` (verbatim for string-constructed
+  values, canonical for parts-constructed ones) and is **always present** — a canonical string only makes
   sense if provided, and for now it always must be. The remaining fields
   carry only what text cannot express (today: `tz`).
 - Reading an object re-parses the string and attaches the extra fields;

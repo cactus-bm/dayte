@@ -16,7 +16,7 @@ Unpacking each word deliberately:
 
 - **record** — a Dayte preserves a statement someone made, not a point on
   a physical timeline; what was said is the identity of the value
-  (structural equality, `parsed_from` round-tripping).
+  (structural equality, text round-tripping).
 - **contextual** — a record may carry explicit context beyond its text:
   today, tzdb zone context
   ([08-timezone-semantics.md](08-timezone-semantics.md)); later, EDTF
@@ -89,8 +89,8 @@ precision (plus widening).
 
 ## What a Dayte preserves
 
-- The original textual representation, byte-for-byte (`parsed_from`), when
-  the value was parsed.
+- Its text: the original representation byte-for-byte when parsed from a
+  string, the canonical string when built from parts.
 - The stated precision: `year | month | day | hour | minute | second`.
 - The stated components — populated only down to the stated precision.
 - The zone designator, only if one was stated in the text.
@@ -138,8 +138,5 @@ precision (plus widening).
 
 ## Open questions
 
-- Whether `?`/`~` qualifiers should influence any predicate or remain
-  purely a preserved property of the record in milestone one (current
-  position: preserved property; wyndows unchanged).
 - Whether the probability-distribution ideal ever becomes API (a weighted
   wyndow), or remains the model's explanatory north star.
