@@ -74,10 +74,15 @@ Consequences:
   ([08-timezone-semantics.md](08-timezone-semantics.md)); widening changes
   the bounds, never the nature of the value.
 
+### D3 — Bound accessors: `wyndowStart` / `wyndowEnd`
+
+(Decided 2026-07-12.) The bounds are exposed as **`wyndowStart`** and
+**`wyndowEnd`** (Python: `wyndow_start` / `wyndow_end`). The names own the
+project's term, and "end" reads naturally as exclusive per D2. No
+"last moment at resolution r" display helper ships in milestone one.
+
 ## Open questions
 
-- Naming of the accessors: `.start`/`.end`? `.earliest`/`.limit`? Does a
-  convenience "last moment at resolution r" accessor ship for display?
 - What type the bounds are: floating values yield floating bounds; zoned
   or context-bearing values yield instants (confirm exact types per
   language, with
