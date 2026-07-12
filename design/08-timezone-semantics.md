@@ -73,6 +73,19 @@ Consequences:
   documentation must state this loudly, since two zoned values themselves
   always compare as instants.
 
+### D5 — DST gaps and overlaps widen, like every other ambiguity
+
+(Decided 2026-07-12.) When resolving a floating time in a zone hits a DST
+edge:
+
+- **fall-back overlap** (the wall-clock time happened twice): the value's
+  instant range spans both occurrences;
+- **spring-forward gap** (the wall-clock time never happened): the range
+  collapses to the transition instant where the clocks jumped.
+
+No "earlier/later" reading is ever chosen silently; definite predicates
+obey D3's rule (true only when true in every reading).
+
 ## Anti-pitfall guarantees (standing, from the temporal model)
 
 - Parsing never consults the host machine's timezone or locale.
@@ -86,9 +99,6 @@ Consequences:
   environment's ICU/Temporal facilities — confirm neither implementation
   bundles its own tzdb copy, and define behaviour for unknown zone ids
   (tzdb version skew).
-- Resolving zone context to instants imports **DST gap/overlap** cases
-  (02:30 that never happened / happened twice): define the policy — widen
-  across both readings (consistent with D3), or something else?
 - Does zone context on an **already-zoned** value mean anything (conflict
   detection between designator and context), or is it disallowed?
 - Bound types: floating values yield floating bounds; zoned or

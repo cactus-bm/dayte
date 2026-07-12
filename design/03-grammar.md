@@ -31,16 +31,25 @@ Rationale: without zone syntax, zoned values would be unconstructible and
 the timezone-semantics work would have nothing real to define; serialization
 needs designators to round-trip.
 
+### D2 — The grammar is fully strict
+
+(Decided 2026-07-12.) Formatting variants are rejected wholesale:
+
+- uppercase `T` and `Z` only — lowercase rejects;
+- no `24:00` end-of-day;
+- no fractional seconds;
+- years `0001`–`9999` only (no negative or expanded years);
+- offsets are exactly `±HH:MM` (no seconds, no `±HH` shorthand);
+- no space separator between date and time.
+
+Rationale: strictness makes round-tripping trivially exact and keeps two
+spellings of the same statement out of the wild. Leniency can always be
+added later without breaking anything; the reverse is impossible.
+
 ## Open questions
 
-- Case sensitivity: accept lowercase `t`/`z`? (Strict uppercase aids
-  round-trip simplicity; lenient parse must never break `original`
-  preservation.)
-- Year range: `0001–9999` only, or negative/expanded years now?
-- `24:00` end-of-day: proposed **rejected** — confirm.
-- Fractional seconds: proposed excluded from milestone one — confirm.
-- Offset range and granularity (e.g. is `+14:00` the cap? are seconds in
-  offsets, `±HH:MM:SS`, rejected?).
+- Offset numeric range: is `±14:00` the cap (current real-world extreme),
+  or any `±HH:MM` with `HH ≤ 23`?
 - EDTF forward-compatibility appendix: confirm each planned EDTF feature
   (`?`, `~`, `X` digits, seasons, intervals, sets) has unambiguous
   syntactic room alongside the designator decision.

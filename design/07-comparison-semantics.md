@@ -1,0 +1,61 @@
+# Comparison semantics
+
+Tracks issue [#8 — Implement comparison semantics](https://github.com/cactus-bm/dayte/issues/8).
+Status: **drafting** — API shape decided 2026-07-12; ordering derives from
+range and timezone decisions.
+
+## Decisions
+
+### D1 — No single total order; two sanctioned comparators
+
+Reduced-precision values denote intervals, and intervals overlap, so no
+single `<` can always tell the truth. The library ships two explicit
+total-order comparators:
+
+- **by earliest possible instant** (range start), and
+- **by latest possible instant** (range end, exclusive per
+  [06-range-semantics.md](06-range-semantics.md)),
+
+exposed as comparator factories for sorting (working names
+`Dayte.byEarliest` / `Dayte.byLatest`).
+
+Ordering across mixed precision follows the project owner's principle
+(2026-07-11): a date with no time sorts **before** a more precise time it
+contains when ascending (by earliest) and **after** it when descending (by
+latest) — this falls out of the half-open bounds with no special cases.
+
+### D2 — Named methods only; no Python rich-comparison operators
+
+(Decided 2026-07-12.) Both languages expose the same named API and nothing
+else:
+
+- definite predicates: `isBefore`, `isAfter`, `contains`, `overlaps`;
+- interval operation: `intersection` (details to be specified);
+- the two comparator factories above.
+
+Python does **not** implement `<`/`<=` (and `sorted()` without a `key` will
+raise accordingly): a default operator would silently privilege one of the
+two orders. Cross-language parity beats operator convenience. `==` remains
+structural equality per
+[02-value-representation.md](02-value-representation.md).
+
+### D3 — Definite predicates are honest under widening
+
+Predicates fire only when guaranteed by the ranges. For values whose range
+is widened by ambiguous zone context or DST overlap
+([08-timezone-semantics.md](08-timezone-semantics.md)), that means: true in
+every candidate reading, else false.
+
+## Open questions
+
+- Tie-breaking within each comparator for deterministic sorts (proposal:
+  bound, then precision coarse-to-fine, then components, then zone state) —
+  must be identical in both languages.
+- "Possibly" relationships: are `mayBeBefore`-style predicates offered, or
+  documented compositions (e.g. `!isAfter && !isBefore` ⇒ ranges touch or
+  overlap)?
+- `intersection` result when operands merely touch (half-open ⇒ empty) and
+  its return type (a range type? a Dayte only when the result aligns to a
+  whole period?); whether `union`/`span` ships.
+- Do the comparator factories accept an option to resolve floating values
+  with a zone for the duration of one sort?

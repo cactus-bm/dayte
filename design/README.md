@@ -11,7 +11,7 @@ Python and TypeScript implementations once its status is **Decided**.
 | [02-value-representation.md](02-value-representation.md) | [#3](https://github.com/cactus-bm/dayte/issues/3) | drafting |
 | [03-grammar.md](03-grammar.md) | [#4](https://github.com/cactus-bm/dayte/issues/4) | drafting |
 | 04-parser.md | [#5](https://github.com/cactus-bm/dayte/issues/5) | not started |
-| 05-precision-model.md | [#6](https://github.com/cactus-bm/dayte/issues/6) | not started |
+| [05-precision-model.md](05-precision-model.md) | [#6](https://github.com/cactus-bm/dayte/issues/6) | drafting |
 | [06-range-semantics.md](06-range-semantics.md) | [#7](https://github.com/cactus-bm/dayte/issues/7) | drafting |
 | [07-comparison-semantics.md](07-comparison-semantics.md) | [#8](https://github.com/cactus-bm/dayte/issues/8) | drafting |
 | [08-timezone-semantics.md](08-timezone-semantics.md) | [#9](https://github.com/cactus-bm/dayte/issues/9) | drafting |
