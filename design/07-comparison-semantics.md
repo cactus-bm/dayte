@@ -31,7 +31,12 @@ else:
 
 - definite predicates: `isBefore`, `isAfter`, `contains`, `overlaps`
   (all statements about wyndows);
-- interval operation: `intersection` (details to be specified);
+- **possibly predicates** (decided 2026-07-12, first-class):
+  `mayBeBefore`, `mayBeAfter`, `mayOverlap` — true when the wyndows make
+  the relationship possible but not certain (`mayBeBefore(other)` ⇔ own
+  wyndow start < other's wyndow end). The definite/possible split is the
+  library's defining honesty; both directions are easy to say;
+- interval operation: `intersection` (returns a Dayte, see D4);
 - the two comparator factories above.
 
 Python does **not** implement `<`/`<=` (and `sorted()` without a `key` will
@@ -77,9 +82,6 @@ every candidate reading, else false.
 
 ## Open questions
 
-- "Possibly" relationships: are `mayBeBefore`-style predicates offered, or
-  documented compositions (e.g. `!isAfter && !isBefore` ⇒ wyndows touch or
-  overlap)?
 - The precision and equality semantics of explicit-wyndow Daytes
   (intersection results): what does `precision` report, and how do they
   hash? (Follows into

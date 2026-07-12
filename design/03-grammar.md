@@ -39,7 +39,9 @@ needs designators to round-trip.
 - no `24:00` end-of-day;
 - no fractional seconds;
 - years `0001`–`9999` only (no negative or expanded years);
-- offsets are exactly `±HH:MM` (no seconds, no `±HH` shorthand);
+- offsets are exactly `±HH:MM` with `HH ≤ 23` and `MM ≤ 59` (no seconds,
+  no `±HH` shorthand) — the grammar validates shape, not geopolitics
+  (decided 2026-07-12);
 - no space separator between date and time.
 
 Rationale: strictness makes round-tripping trivially exact and keeps two
@@ -54,6 +56,8 @@ qualifier character, applying to the **whole value** (EDTF level 1):
 
 - `?` — uncertain: `2025?`, `2025-06?`, `2025-12-14T14:30Z?`
 - `~` — approximate: `2025~`, `2025-06-14~`
+- `%` — uncertain **and** approximate: `2025%` (decided 2026-07-12 —
+  EDTF level 1 ships complete)
 
 The qualifier is the last character, after any zone designator. Qualified
 values have the same precision and wyndow as their unqualified form — the
@@ -66,10 +70,6 @@ future EDTF work.
 
 ## Open questions
 
-- Offset numeric range: is `±14:00` the cap (current real-world extreme),
-  or any `±HH:MM` with `HH ≤ 23`?
-- Does `%` (uncertain **and** approximate, EDTF level 1) ship alongside
-  `?` and `~`, or wait for the EDTF revision?
 - EDTF forward-compatibility appendix: confirm each remaining EDTF feature
   (per-component qualification, `X` digits, seasons, intervals, sets) has
   unambiguous syntactic room alongside the designator and qualifier

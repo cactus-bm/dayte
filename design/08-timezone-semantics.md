@@ -97,6 +97,17 @@ are therefore **always floating** — though they may carry zone *context*
 (`tz`), which is a different thing: stated knowledge about where, not a
 claim that the calendar day has an offset.
 
+### D7 — Zone context may accompany a zone designator: context adds *where*
+
+(Decided 2026-07-12.) Zone context can be attached to an already-zoned
+value. A designator pins the instants but does not identify a place —
+`+01:00` is not `Europe/Paris` — so context legitimately records known
+place alongside a stated offset. On a zoned value, context **never alters
+the wyndow**; it is carried knowledge. (Attaching context still produces a
+constructed value — `parsed_from` drops, per the exclusivity invariant.)
+No designator-versus-zone conflict check is performed in milestone one;
+see open questions.
+
 ## Anti-pitfall guarantees (standing, from the temporal model)
 
 - Parsing never consults the host machine's timezone or locale.
@@ -110,8 +121,9 @@ claim that the calendar day has an offset.
   environment's ICU/Temporal facilities — confirm neither implementation
   bundles its own tzdb copy, and define behaviour for unknown zone ids
   (tzdb version skew).
-- Does zone context on an **already-zoned** value mean anything (conflict
-  detection between designator and context), or is it disallowed?
+- A later validation/lint: flag a designator offset impossible for the
+  attached zone context at that wall-clock time (requires tzdb lookup at
+  construction — deliberately not in milestone one).
 - Bound types: floating values yield floating bounds; zoned or
   context-bearing values yield instant bounds — confirm exact types per
   language.
