@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="dayte is a day-friendly datetime library for Python and TypeScript, based on EDTF and ISO 8601-2.">
+  <meta name="description" content="dayte is a day-friendly library for business dates in Python and TypeScript, where the calendar day is the fundamental unit and every date covers an inclusive wyndow of days.">
   <title>dayte</title>
   <style>
     :root {
@@ -77,7 +77,7 @@
 <body>
   <main>
     <h1>dayte</h1>
-    <p class="tagline">A day-friendly datetime library.</p>
+    <p class="tagline">A day-friendly library for business dates.</p>
 
     <p>
       Most business logic thinks in calendar days &mdash; invoices, deadlines,
@@ -85,11 +85,18 @@
       centre on timestamps and timezones, which makes day-level work awkward.
     </p>
     <p>
-      <code>dayte</code> treats the calendar day as the primary unit. Its
-      design is heavily based on EDTF (Extended Date/Time Format) and
-      ISO&nbsp;8601-2, giving first-class form to reduced-precision dates
-      (a year, a month), uncertain and approximate dates, seasons, sets, and
-      intervals.
+      <code>dayte</code> treats the calendar day as the fundamental unit. It
+      handles business dates, not timestamps: there is no time of day and no
+      timezone, and every date covers an inclusive <em>wyndow</em> of days
+      &mdash; a bare year like <code>2025</code> covers the wyndow from
+      <code>2025-01-01</code> to <code>2025-12-31</code>.
+    </p>
+    <p>
+      It borrows a small subset of EDTF (Extended Date/Time Format) syntax
+      &mdash; calendar dates, masked digits (<code>X</code>), and intervals
+      (<code>/</code>) &mdash; but not uncertainty, seasons, or sets. Every
+      date has a canonical string form and round-trips losslessly, so it drops
+      straight into JSON.
     </p>
 
     <h2>Packages</h2>
